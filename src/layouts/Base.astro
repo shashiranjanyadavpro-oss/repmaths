@@ -40,6 +40,9 @@ if (!canonicalUrl.pathname.endsWith("/")) {
   canonicalUrl.pathname += "/";
 }
 
+// Current year for the footer copyright, so it never goes stale.
+const currentYear = new Date().getFullYear();
+
 // Only output breadcrumb data when a real hierarchy is provided.
 const hasBreadcrumbs = breadcrumbs.length >= 2;
 
@@ -108,10 +111,8 @@ const breadcrumbJsonLd = breadcrumbSchema
   ? { ...breadcrumbSchema, "@id": `${canonicalUrl.href}#breadcrumbs` }
   : null;
 
-// Keep structured FAQ content aligned with FAQs visible on the page.
-// FAQ rich-result display is controlled by search engines and is not guaranteed.
-
-// FAQ structured data (AEO/GEO) — pages can pass their FAQ items.
+// FAQ structured data is only output when the page passes visible FAQ items.
+// Search engines decide whether to show FAQ rich results; this is not guaranteed.
 const faqSchema =
   faqs.length > 0
     ? {
@@ -134,15 +135,19 @@ const jsonLd = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u003c"
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <!-- GA4: preconnect early, load async -->
-  <link rel="preconnect" href="https://www.googletagmanager.com" />
-  <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-DC5Y64ZHYT"></script>
+
+  <!-- GA4 loads after the page finishes loading, so it does not compete with first render. -->
   <script is:inline>
     window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
+    function gtag(){ dataLayer.push(arguments); }
     gtag('js', new Date());
     gtag('config', 'G-DC5Y64ZHYT');
+    window.addEventListener('load', function () {
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=G-DC5Y64ZHYT';
+      document.head.appendChild(s);
+    });
   </script>
 
   <meta name="theme-color" content="#0f1115" />
@@ -159,18 +164,10 @@ const jsonLd = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u003c"
 
   <link rel="canonical" href={canonicalUrl.href} />
 
-  <!-- RepMaths machine-readable resources (GEO) -->
-  <link
-    rel="ard"
-    href="/.well-known/ard.json"
-    type="application/json"
-  />
-
-  <link
-    rel="ai-catalog"
-    href="/.well-known/ai-catalog.json"
-    type="application/json"
-  />
+  <!-- Machine-readable resource directories. Standard HTML does not define these relations,
+       so no search-engine or AI-citation effect is guaranteed. -->
+  <link rel="ard" href="/.well-known/ard.json" type="application/json" />
+  <link rel="ai-catalog" href="/.well-known/ai-catalog.json" type="application/json" />
 
   <!-- Open Graph -->
   <meta property="og:title" content={title} />
@@ -192,7 +189,7 @@ const jsonLd = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u003c"
   <meta name="twitter:image" content={`${siteUrl}/og-image.png`} />
   <meta name="twitter:image:alt" content="RepMaths — free strength, fitness and nutrition calculators" />
 
-  <!-- Global and page-specific structured data; content must match the page. -->
+  <!-- Structured data; content must match what is visible on the page. -->
   <script type="application/ld+json" set:html={jsonLd(websiteSchema)} />
   <script type="application/ld+json" set:html={jsonLd(organizationSchema)} />
   <script type="application/ld+json" set:html={jsonLd(webPageSchema)} />
@@ -243,6 +240,13 @@ const jsonLd = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u003c"
       color: var(--accent-hover);
     }
 
+    /* Links inside body text are underlined so they are not identified by colour alone. */
+    main p a,
+    .article-section a {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
     a:focus-visible,
     button:focus-visible,
     input:focus-visible,
@@ -280,8 +284,7 @@ const jsonLd = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u003c"
       padding: 16px 0;
       position: sticky;
       top: 0;
-      background: rgba(15, 17, 21, 0.92);
-      backdrop-filter: blur(8px);
+      background: var(--bg);
       z-index: 50;
     }
 
@@ -310,9 +313,24 @@ const jsonLd = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u003c"
       margin-top: 48px;
     }
 
-    .site-footer a {
+    /* Footer navigation: each link is at least 44x44 and links have clear space between them. */
+    .site-footer nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px 8px;
+      margin-bottom: 8px;
+    }
+
+    .site-footer nav a {
       color: var(--text-muted);
-      margin: 0 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 12px 10px;
+      line-height: 20px;
     }
 
     /* ===== BREADCRUMBS ===== */
@@ -631,8 +649,10 @@ const jsonLd = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u003c"
       }
     }
   </style>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3285044207444560"
-     crossorigin="anonymous"></script>
+
+  <!-- AdSense: keep in HTML for site verification. Load is async. -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3285044207444560"
+    crossorigin="anonymous"></script>
 </head>
 
 <body>
@@ -666,18 +686,17 @@ const jsonLd = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u003c"
   <footer class="site-footer">
     <div class="container">
       <nav aria-label="Footer">
-      <a href="/tools/">All Tools</a>
-      <a href="/about/">About</a>
-      <a href="/privacy-policy/">Privacy Policy</a>
-      <a href="/contact/">Contact</a>
-      <a href="/disclaimer/">Disclaimer</a>
-      <a href="/terms/">Terms</a>
+        <a href="/tools/">All Tools</a>
+        <a href="/about/">About</a>
+        <a href="/privacy-policy/">Privacy Policy</a>
+        <a href="/contact/">Contact</a>
+        <a href="/disclaimer/">Disclaimer</a>
+        <a href="/terms/">Terms</a>
       </nav>
 
       <p>
-        &copy; 2026 RepMaths. Calculators use established, peer-referenced
-        formulas for educational purposes only.
-        <a href="/about/">See our methods</a>.
+        &copy; {currentYear} RepMaths. Calculators use established, published formulas
+        for educational purposes only. <a href="/about/">See our methods</a>.
       </p>
     </div>
   </footer>
