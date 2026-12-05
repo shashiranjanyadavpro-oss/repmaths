@@ -211,7 +211,7 @@
     "id": "tdee-calculator",
     "name": "TDEE Calculator",
     "url": "/tools/nutrition/tdee-calculator/",
-    "shortDesc": "Find your daily maintenance calories using the Mifflin-St Jeor equation.",
+    "shortDesc": "Estimate your daily maintenance calories using the Mifflin-St Jeor or Katch-McArdle equation.",
     "icon": "TDEE",
     "cluster": "nutrition",
     "related": [
