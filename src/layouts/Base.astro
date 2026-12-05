@@ -92,6 +92,14 @@ const organizationSchema = {
     "@type": "ImageObject",
     url: `${siteUrl}/icon-512.png`,
   },
+  sameAs: [
+    "https://www.facebook.com/repmaths",
+    "https://www.instagram.com/repmaths_official/",
+    "https://www.linkedin.com/company/repmaths/",
+    "https://www.youtube.com/@repmaths_official",
+    "https://www.pinterest.com/repmaths/",
+    "https://medium.com/@repmaths"
+  ],
 };
 
 const webPageSchema = {
@@ -240,11 +248,11 @@ const jsonLd = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u003c"
       color: var(--accent-hover);
     }
 
-    /* Links inside body text are underlined so they are not identified by colour alone. */
-    main p a,
-    .article-section a {
+    /* Main content links are underlined so they are not identified by colour alone. */
+    main a:not(.tool-card):not(.btn-primary) {
       text-decoration: underline;
       text-underline-offset: 3px;
+      text-decoration-thickness: 1px;
     }
 
     a:focus-visible,
