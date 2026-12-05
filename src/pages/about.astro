@@ -9,38 +9,65 @@ const breadcrumbs = [
 
 <Base
   title="About — RepMaths"
-  description="Learn about RepMaths, our fitness calculators, and the established formulas and methods behind them."
+  description="Learn about RepMaths fitness calculators, the formulas and methods behind them, and how our free strength, training, nutrition and body composition tools work."
   breadcrumbs={breadcrumbs}
 >
   <article class="about-page">
     <h1>About RepMaths</h1>
 
     <p>
-      RepMaths builds fast, free calculators for lifters and fitness
-      enthusiasts — covering strength, training, equipment, nutrition,
-      and body composition. No sign-up, no clutter, just useful estimates
-      you can use right away.
+      RepMaths provides free online calculators for lifters, gym
+      enthusiasts, and people who want to understand their training,
+      nutrition, strength, and body composition. Our tools cover
+      strength, training, gym equipment, nutrition, and fitness
+      measurements. No sign-up is required.
+    </p>
+
+    <h2>Our Mission</h2>
+
+    <p>
+      Our goal is to make useful fitness calculations easier to access
+      and understand. RepMaths brings established equations, published
+      methods, and practical training concepts into simple online tools.
+    </p>
+
+    <p>
+      Whether you want to estimate your one-rep max, calculate daily
+      calorie needs, understand your body composition, or plan training
+      loads, RepMaths aims to provide a clear starting point.
     </p>
 
     <h2>Our Approach</h2>
 
     <p>
-      RepMaths focuses on practical calculators rather than long-form
-      articles. Each tool is designed to answer a specific fitness or
-      strength-training question and provide a clear result with the
-      method, formula, or assumptions used.
+      Each calculator is designed to answer a specific fitness-related
+      question. Depending on the tool, calculations use established
+      equations, published methods, training concepts, or practical
+      estimates.
     </p>
 
     <p>
-      Where established formulas or published methods are available, we
-      use those rather than creating our own formulas. The exact method
-      used is identified on the relevant calculator page so users can
-      understand what the result represents.
+      We aim to explain the method and important assumptions on the
+      relevant calculator page. Different equations can produce
+      different results from the same inputs, so an estimate should
+      not be treated as an exact measurement.
     </p>
 
     <h2>Methods &amp; Formulas We Use</h2>
 
-    <h3>Strength &amp; 1RM Estimation</h3>
+    <p>
+      The following methods are used across relevant RepMaths
+      calculators. Each method is associated with the calculator
+      where it is implemented.
+    </p>
+
+    <h3>Strength &amp; One-Rep Max (1RM)</h3>
+
+    <p>
+      Our 1RM Calculator estimates maximum lifting strength from
+      submaximal weight and repetition data using four established
+      prediction equations:
+    </p>
 
     <ul>
       <li>Epley Formula</li>
@@ -49,100 +76,386 @@ const breadcrumbs = [
       <li>Lombardi Formula</li>
     </ul>
 
+    <p>
+      These equations estimate one-rep max performance. Actual
+      performance can vary with exercise, technique, fatigue,
+      and the number of repetitions used.
+    </p>
+
+    <h3>Bodyweight-Based Strength Standards</h3>
+
+    <p>
+      Our Strength Standards Calculator compares a lift with
+      exercise-specific reference ratios for bench press, squat,
+      deadlift, and overhead press.
+    </p>
+
+    <ul>
+      <li>
+        Relative Strength = 1RM ÷ Bodyweight
+      </li>
+      <li>
+        Separate reference ratios for male and female lifters
+      </li>
+      <li>
+        Beginner, Novice, Intermediate, Advanced, and Elite
+        reference levels
+      </li>
+    </ul>
+
+    <p class="calc-note">
+      These are RepMaths reference benchmarks, not universal
+      population percentiles or medical classifications.
+    </p>
+
     <h3>Training &amp; Load Management</h3>
 
     <ul>
       <li>
-        RPE (Rate of Perceived Exertion), using the RTS
+        RPE (Rate of Perceived Exertion) and the RTS
         (Reactive Training Systems) RPE chart
       </li>
-      <li>RIR (Reps in Reserve) method</li>
+      <li>RIR (Reps in Reserve) training concept</li>
       <li>
-        Training Max methodology used in 5/3/1-style programming
+        Training Max calculations using a selected percentage
+        of 1RM, including 5/3/1-style programming
       </li>
     </ul>
 
-    <h3>Nutrition &amp; Energy Expenditure</h3>
+    <p>
+      Training intensity tools help lifters interpret effort and
+      plan submaximal working weights. They are practical training
+      references rather than direct measurements of strength.
+    </p>
+
+    <h3>Basal Metabolic Rate (BMR)</h3>
+
+    <p>
+      Our BMR Calculator provides estimates using two predictive
+      equations:
+    </p>
 
     <ul>
-      <li>Mifflin-St Jeor Equation for BMR and TDEE estimation</li>
-      <li>Harris-Benedict Equation</li>
-      <li>Standard TDEE activity multipliers</li>
+      <li>
+        Mifflin-St Jeor Equation (1990)
+      </li>
+      <li>
+        Revised Harris-Benedict Equation (Roza &amp; Shizgal, 1984)
+      </li>
+    </ul>
+
+    <p>
+      Both methods estimate resting energy expenditure from
+      personal measurements. The results are predictions, not
+      laboratory measurements of metabolism.
+    </p>
+
+    <h3>Total Daily Energy Expenditure (TDEE)</h3>
+
+    <p>
+      Our TDEE Calculator estimates resting energy expenditure
+      using either of these methods:
+    </p>
+
+    <ul>
+      <li>Mifflin-St Jeor Equation</li>
+      <li>Katch-McArdle Equation</li>
+    </ul>
+
+    <p>
+      The calculator then applies an activity multiplier to the
+      selected resting energy estimate to calculate estimated
+      Total Daily Energy Expenditure.
+    </p>
+
+    <p>
+      The Katch-McArdle method uses lean body mass:
+      <code>REE = 370 + (21.6 × Lean Body Mass in kg)</code>.
+    </p>
+
+    <p class="calc-note">
+      The BMR Calculator and TDEE Calculator have different
+      formula selections. Revised Harris-Benedict is used in
+      the BMR Calculator; Katch-McArdle is used in the
+      TDEE Calculator.
+    </p>
+
+    <h3>Protein &amp; Macronutrients</h3>
+
+    <ul>
       <li>
         Protein intake ranges informed by the ISSN
-        (International Society of Sports Nutrition) position stand
-        on protein and exercise
+        (International Society of Sports Nutrition) position
+        stand on protein and exercise
       </li>
       <li>
-        Standard macronutrient calorie values:
-        4 kcal/g for protein and carbohydrates, and 9 kcal/g for fat
+        Standard macronutrient energy values:
+        4 kcal/g for protein, 4 kcal/g for carbohydrates,
+        and 9 kcal/g for fat
       </li>
     </ul>
 
-    <h3>Body Composition</h3>
+    <p>
+      Protein recommendations are estimates that depend on
+      body weight, activity, and fitness goals. Individual
+      requirements can vary.
+    </p>
+
+    <h3>Lean Body Mass (LBM)</h3>
+
+    <p>
+      Our Lean Body Mass Calculator provides a direct estimate
+      from body weight and body-fat percentage, and also offers
+      three predictive equations:
+    </p>
+
+    <ul>
+      <li>Boer Equation (1984)</li>
+      <li>James Equation (1976)</li>
+      <li>Hume Equation (1966)</li>
+    </ul>
+
+    <p>
+      The predictive equations estimate lean body mass from
+      height and weight. Results can differ between methods
+      and should be treated as estimates.
+    </p>
+
+    <h3>Body Fat Percentage</h3>
 
     <ul>
       <li>
-        U.S. Navy Body Fat Method
+        U.S. Navy tape-measure method
         (Hodgdon &amp; Beckett, 1984)
       </li>
+      <li>
+        BMI-based body-fat estimate
+      </li>
     </ul>
+
+    <p>
+      Both approaches provide estimates rather than direct
+      measurements of body composition. Tape placement,
+      measurement technique, and individual differences
+      can affect results.
+    </p>
+
+    <h3>Body Mass Index (BMI)</h3>
+
+    <p>
+      The BMI Calculator uses the standard height-and-weight
+      calculation:
+      <code>BMI = Weight (kg) ÷ Height (m)²</code>.
+    </p>
+
+    <p>
+      It also displays commonly used adult BMI categories
+      and the corresponding weight range for the standard
+      healthy BMI reference interval.
+    </p>
+
+    <p class="calc-note">
+      Adult BMI categories are not intended for interpreting
+      the BMI of children and teenagers. BMI also cannot
+      distinguish muscle mass from fat mass.
+    </p>
+
+    <h3>Fat-Free Mass Index (FFMI)</h3>
+
+    <p>
+      Our FFMI Calculator calculates raw Fat-Free Mass Index
+      from fat-free mass and height, and provides a normalized
+      value using the height correction described by
+      Kouri et al. (1995).
+    </p>
+
+    <p>
+      <code>FFMI = Fat-Free Mass (kg) ÷ Height (m)²</code>
+    </p>
+
+    <p>
+      <code>
+        Normalized FFMI = FFMI + 6.3 × (1.80 − Height in metres)
+      </code>
+    </p>
+
+    <h3>Ideal Body Weight</h3>
+
+    <p>
+      Our Ideal Weight Calculator compares four commonly
+      referenced equations:
+    </p>
+
+    <ul>
+      <li>Devine Formula (1974)</li>
+      <li>Hamwi Formula (1964)</li>
+      <li>Robinson Formula (1983)</li>
+      <li>Miller Formula (1983)</li>
+    </ul>
+
+    <p>
+      It also displays a BMI-based healthy weight reference
+      range. These equations produce estimates and should
+      not be interpreted as a personalized medical target.
+    </p>
+
+    <h3>Calories Burned &amp; MET Values</h3>
+
+    <p>
+      Our Calories Burned Calculator uses MET
+      (Metabolic Equivalent of Task) values to estimate
+      energy expenditure for different activities.
+    </p>
+
+    <p>
+      <code>
+        kcal/min = MET × 3.5 × Bodyweight (kg) ÷ 200
+      </code>
+    </p>
+
+    <p>
+      The estimate depends on the selected activity, its MET
+      value, body weight, and exercise duration. Actual energy
+      expenditure can differ between individuals.
+    </p>
+
+    <h3>Daily Water Intake</h3>
+
+    <p>
+      Our Water Intake Calculator uses body weight as a
+      practical starting point and adjusts the estimate
+      according to activity and hot-weather selections.
+    </p>
+
+    <p class="calc-note">
+      This is a practical hydration estimate, not an official
+      daily water requirement or an individualized medical
+      hydration prescription. Fluid needs vary with climate,
+      activity, diet, health, and other individual factors.
+    </p>
 
     <h2>How to Interpret Our Results</h2>
 
     <p>
-      Fitness calculations often depend on individual measurements,
-      training status, body composition, and the assumptions built into
-      each formula. For that reason, RepMaths results should generally
-      be treated as estimates or practical starting points rather than
-      exact measurements.
+      The accuracy of a fitness calculation depends on the
+      formula, the information entered, and individual
+      differences. For example, estimated 1RM values depend
+      on repetitions and effort, while calorie calculations
+      depend on assumptions about metabolism and activity.
     </p>
 
     <p>
-      Different formulas can produce different results from the same
-      inputs. When a calculator supports multiple methods, the tool page
-      explains the methods used so you can understand the differences.
+      Different formulas can produce different results from
+      the same inputs. When a calculator supports multiple
+      methods, its page explains the available options and
+      relevant assumptions.
     </p>
 
-    <!-- Naya Section: Tools/Clusters -->
-    <h2>Explore Our Tools</h2>
     <p>
-      Browse our calculators by category:
+      RepMaths results are intended as estimates and
+      educational references. They are not a substitute
+      for laboratory testing, direct measurements, or
+      individualized professional assessment.
     </p>
+
+    <p>
+      Strength standards and comparison values are intended
+      as educational comparisons. They should not be
+      interpreted as universal rankings or medical
+      classifications.
+    </p>
+
+    <h2>Explore RepMaths Calculators</h2>
+
+    <p>
+      Browse our free online calculators by category:
+    </p>
+
     <ul>
-      <li><a href="https://repmaths.com/tools/">All Tools</a></li>
-      <li><a href="https://repmaths.com/tools/equipment/">Equipment Calculators</a></li>
-      <li><a href="https://repmaths.com/tools/training/">Training Calculators</a></li>
-      <li><a href="https://repmaths.com/tools/strength/">Strength Calculators</a></li>
-      <li><a href="https://repmaths.com/tools/nutrition/">Nutrition Calculators</a></li>
+      <li><a href="/tools/">All Fitness Calculators</a></li>
+      <li><a href="/tools/equipment/">Gym Equipment Calculators</a></li>
+      <li><a href="/tools/training/">Training Calculators</a></li>
+      <li><a href="/tools/strength/">Strength Calculators</a></li>
+      <li><a href="/tools/nutrition/">Nutrition Calculators</a></li>
     </ul>
 
-    <h2>Educational Use</h2>
+    <h2>Educational Use &amp; Disclaimer</h2>
 
     <p>
-      RepMaths is designed for educational and informational purposes.
-      Our calculators are not a substitute for professional medical,
-      nutritional, or fitness advice.
+      RepMaths is designed for educational and informational
+      purposes. Our calculators are not a substitute for
+      professional medical, nutritional, or fitness advice.
     </p>
 
     <p>
-      For important health, nutrition, or training decisions, consider
-      consulting an appropriately qualified professional. See our
-      <a href="/disclaimer/">Disclaimer</a> for more information.
+      For important health, nutrition, or training decisions,
+      consider consulting an appropriately qualified
+      professional. Read our
+      <a href="/disclaimer/">Disclaimer</a>
+      for more information.
     </p>
 
-    <!-- Naya Section: Social Media -->
-    <h2>Connect With Us</h2>
+    <h2>Connect With RepMaths</h2>
+
     <p>
-      Follow RepMaths on social media:
+      Follow RepMaths for updates, fitness resources, and
+      new calculator announcements:
     </p>
-    <ul>
-      <li><a href="https://www.facebook.com/repmaths" target="_blank" rel="noopener noreferrer">Facebook</a></li>
-      <li><a href="https://www.instagram.com/repmaths_official/" target="_blank" rel="noopener noreferrer">Instagram</a></li>
-      <li><a href="https://www.pinterest.com/repmaths/" target="_blank" rel="noopener noreferrer">Pinterest</a></li>
-      <li><a href="https://medium.com/@repmaths" target="_blank" rel="noopener noreferrer">Medium</a></li>
+
+    <ul class="social-links">
+      <li>
+        <a
+          href="https://www.facebook.com/repmaths"
+          target="_blank"
+          rel="noopener noreferrer"
+        >Facebook</a>
+      </li>
+      <li>
+        <a
+          href="https://www.instagram.com/repmaths_official/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >Instagram</a>
+      </li>
+      <li>
+        <a
+          href="https://www.linkedin.com/company/repmaths/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >LinkedIn</a>
+      </li>
+      <li>
+        <a
+          href="https://www.youtube.com/@repmaths_official"
+          target="_blank"
+          rel="noopener noreferrer"
+        >YouTube</a>
+      </li>
+      <li>
+        <a
+          href="https://www.pinterest.com/repmaths/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >Pinterest</a>
+      </li>
+      <li>
+        <a
+          href="https://medium.com/@repmaths"
+          target="_blank"
+          rel="noopener noreferrer"
+        >Medium</a>
+      </li>
     </ul>
 
+    <h2>Contact RepMaths</h2>
+
+    <p>
+      Have a question, spotted a calculation issue, or want
+      to share feedback? Visit our
+      <a href="/contact/">Contact page</a>.
+      Feedback helps us improve the clarity and usefulness
+      of our tools.
+    </p>
   </article>
 
   <style>
@@ -162,13 +475,14 @@ const breadcrumbs = [
     }
 
     .about-page ul {
-      color: #c7cbd2;
+      color: var(--text);
       font-size: 0.95rem;
       padding-left: 20px;
     }
 
     .about-page li {
       margin-bottom: 7px;
+      line-height: 1.6;
     }
 
     .about-page p {
@@ -177,6 +491,17 @@ const breadcrumbs = [
 
     .about-page a {
       color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .about-page a:hover {
+      text-decoration-thickness: 2px;
+    }
+
+    .about-page .calc-note {
+      font-size: 0.9rem;
+      opacity: 0.85;
     }
   </style>
 </Base>
