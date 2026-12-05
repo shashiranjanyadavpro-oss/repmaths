@@ -16,9 +16,14 @@ const faqs = [
       'TDEE stands for Total Daily Energy Expenditure. It estimates the calories you burn in an average day, including resting energy expenditure, physical activity, exercise, and digestion.',
   },
   {
-    question: 'How do I calculate my maintenance calories?',
+    question: 'How do I calculate my TDEE?',
     answer:
-      'For Mifflin-St Jeor, enter your age, sex, weight, height, and activity level. For Katch-McArdle, enter your weight, body-fat percentage, and activity level. The calculator uses these details to estimate your maintenance calories.',
+      'Estimate your resting energy expenditure (REE, often called BMR) with Mifflin-St Jeor or Katch-McArdle, then multiply it by an activity multiplier. For Mifflin-St Jeor, enter your age, sex, weight, height, and activity level. For Katch-McArdle, enter your weight, body-fat percentage, and activity level. This calculator does both steps for you.',
+  },
+  {
+    question: 'How do I calculate TDEE from BMR?',
+    answer:
+      'Multiply your BMR (or resting energy expenditure) by an activity multiplier between 1.2 and 1.9. For example, 1,780 kcal/day × 1.55 for moderate activity gives about 2,759 kcal/day. Mifflin-St Jeor predicts resting energy expenditure, which can differ slightly from a strictly measured BMR.',
   },
   {
     question: 'What is the difference between BMR and TDEE?',
@@ -31,9 +36,24 @@ const faqs = [
       'Mifflin-St Jeor is a widely used predictive equation for resting energy expenditure. It performs reasonably well across many adult populations, but individual estimates can differ from measured expenditure.',
   },
   {
+    question: 'Which is better for TDEE: Mifflin-St Jeor or Katch-McArdle?',
+    answer:
+      'Mifflin-St Jeor needs only age, sex, height, and weight, so it works as a practical default for most adults. Katch-McArdle uses lean body mass, so it can suit people who have a reasonably accurate body-fat estimate, such as some lifters. If the body-fat estimate is off, the Katch-McArdle result will be off too. No TDEE calculator is exact, so compare the result with your real weight trend.',
+  },
+  {
     question: 'Which TDEE activity multiplier should I choose?',
     answer:
       'Choose the level that reflects your total weekly movement, not just gym sessions. Consider walking, work, commuting, structured exercise, and time spent sitting.',
+  },
+  {
+    question: 'Should I add exercise calories on top of my TDEE?',
+    answer:
+      'Usually not. The activity multiplier already reflects your average weekly movement, including workouts, so adding exercise calories on top can count the same activity twice. If your routine changes a lot, adjust the activity level instead and check the result against your weight trend.',
+  },
+  {
+    question: 'How do I use my TDEE to lose weight?',
+    answer:
+      'TDEE is your estimated maintenance level. Eating below it on average creates a calorie deficit. This calculator shows example targets 300 and 500 calories below TDEE. Track your intake and average weekly weight for 2–3 weeks, then adjust gradually. For a target and timeline, try our <a href="/tools/nutrition/calorie-deficit-calculator/">Calorie Deficit Calculator</a>.',
   },
   {
     question: 'How many calories below TDEE should I eat to lose weight?',
@@ -58,7 +78,7 @@ const faqs = [
   {
     question: 'What is the Katch-McArdle formula?',
     answer:
-      'The Katch-McArdle formula (primary published source: Cunningham, 1991) estimates resting energy expenditure using lean body mass instead of total body weight. It can be useful when a reasonably accurate body-fat estimate is available. Its accuracy depends on the quality of that estimate.',
+      'The Katch-McArdle formula estimates resting energy expenditure from lean body mass (370 + 21.6 × lean body mass in kg) instead of total body weight. It can be useful when a reasonably accurate body-fat estimate is available, and its accuracy depends on the quality of that estimate.',
   },
   {
     question: 'What should I calculate after TDEE?',
@@ -99,7 +119,7 @@ const jsonLdSafe = (value: unknown) =>
 
 <Base
   title="TDEE Calculator – Maintenance Calories | RepMaths"
-  description="Free TDEE calculator to estimate maintenance calories with Mifflin-St Jeor or Katch-McArdle. See daily calorie needs and example cutting and bulking targets."
+  description="Free TDEE calculator for maintenance calories (Mifflin-St Jeor or Katch-McArdle). See how TDEE is calculated and get example cutting and bulking targets."
   breadcrumbs={breadcrumbs}
   faqs={faqs}
 >
@@ -113,17 +133,17 @@ const jsonLdSafe = (value: unknown) =>
       <p class="eyebrow">Nutrition &amp; Body Composition</p>
       <h1>TDEE Calculator: Estimate Your Maintenance Calories</h1>
       <p class="intro">
-        Calculate your estimated maintenance calories and resting energy expenditure 
+        Calculate your estimated maintenance calories and resting energy expenditure
         using the Mifflin-St Jeor or Katch-McArdle equations.
       </p>
     </header>
 
     <aside class="quick-answer" aria-label="TDEE quick answer">
       <p>
-  <strong>How do you calculate TDEE?</strong>
-  First estimate your resting energy expenditure (REE) using the selected equation: Mifflin-St Jeor or Katch-McArdle. Then multiply REE by an activity multiplier to estimate your total daily energy expenditure (TDEE), also called maintenance calories.
-  <strong>TDEE = Estimated REE × Activity Multiplier.</strong>
-</p>
+        <strong>How do you calculate TDEE?</strong>
+        First estimate your resting energy expenditure (REE) using the selected equation: Mifflin-St Jeor or Katch-McArdle. Then multiply REE by an activity multiplier to estimate your total daily energy expenditure (TDEE), also called maintenance calories.
+        <strong>TDEE = Estimated REE × Activity Multiplier.</strong>
+      </p>
     </aside>
 
     <section id="calculator" class="calculator-card" aria-labelledby="calculator-heading">
@@ -250,9 +270,9 @@ const jsonLdSafe = (value: unknown) =>
         </p>
 
         <div class="macro-teaser" id="macro-teaser" hidden>
-          <h3>Example Maintenance Macro Split (40/30/30)</h3>
+          <h3>Example Maintenance Macro Split</h3>
           <p class="macro-teaser-sub">
-            An example split for a <strong id="macro-target">—</strong> kcal target — not a universal recommendation.
+            An example split for a <strong id="macro-target">—</strong> kcal target (protein at 1.6 g/kg, fat at about 25% of calories, carbs the rest). Not a universal recommendation.
           </p>
           <div class="macro-grid">
             <div>
@@ -307,6 +327,16 @@ const jsonLdSafe = (value: unknown) =>
         RepMaths first estimates resting energy expenditure using your selected equation — Mifflin-St Jeor or Katch-McArdle — then applies your selected activity multiplier to estimate TDEE.
       </p>
 
+      <ol>
+        <li><strong>Estimate resting energy expenditure (REE):</strong> use Mifflin-St Jeor (age, sex, height, weight) or Katch-McArdle (weight and body-fat percentage).</li>
+        <li><strong>Choose an activity multiplier:</strong> from 1.2 (sedentary) to 1.9 (extra active).</li>
+        <li><strong>Multiply:</strong> TDEE = REE × activity multiplier.</li>
+      </ol>
+
+      <p>
+        Already know your BMR? Skip step 1 and multiply it by your activity multiplier.
+      </p>
+
       <div class="formula-box">
         <strong>Mifflin-St Jeor — Men:</strong><br />
         <code>REE = (10 × weight in kg) + (6.25 × height in cm) − (5 × age) + 5</code>
@@ -316,20 +346,20 @@ const jsonLdSafe = (value: unknown) =>
       </div>
 
       <div class="formula-box">
-        <strong>Lean Body Mass Equation (Cunningham, 1991):</strong><br />
+        <strong>Katch-McArdle Equation (lean body mass):</strong><br />
         <code>REE = 370 + (21.6 × Lean Body Mass in kg)</code>
         <br /><br />
-        <p class="formula-box-note">This equation is commonly referred to as the Katch-McArdle formula in fitness calculators. Cunningham (1991) is a primary published source for the lean-body-mass-based prediction equation shown here.</p>
+        <p class="formula-box-note">This is the Katch-McArdle equation. Cunningham's separate lean-mass equation (500 + 22 × lean body mass in kg) is similar but gives slightly higher estimates, and it is not the one used by this calculator.</p>
       </div>
 
       <div class="formula-box">
         <strong>TDEE = Estimated REE × Activity Multiplier</strong>
       </div>
-      
+
       <p>
         Although some online calculators label this result as BMR, the Mifflin-St Jeor equation predicts resting energy expenditure (REE/RMR), not a direct laboratory measurement of basal metabolic rate.
       </p>
-      
+
       <p>
         You can also use the dedicated <a href="/tools/nutrition/bmr-calculator/">BMR Calculator</a> to explore resting calorie needs separately.
       </p>
@@ -337,7 +367,7 @@ const jsonLdSafe = (value: unknown) =>
 
     <section class="content-section">
       <h2>TDEE Calculation Examples (Mifflin-St Jeor &amp; Katch-McArdle)</h2>
-      
+
       <h3>Example 1: Mifflin-St Jeor</h3>
       <p>
         Consider a 30-year-old man weighing 80 kg and measuring 180 cm, with a moderately active lifestyle.
@@ -354,7 +384,7 @@ const jsonLdSafe = (value: unknown) =>
         </li>
       </ol>
 
-      <h3>Example 2: Lean Body Mass Equation</h3>
+      <h3>Example 2: Katch-McArdle</h3>
       <p>
         Consider the same man (80 kg) with an estimated body-fat percentage of 15%.
       </p>
@@ -371,6 +401,19 @@ const jsonLdSafe = (value: unknown) =>
       </ol>
       <p>
         These are initial maintenance estimates, not a guarantee that eating exactly these calories will maintain weight.
+      </p>
+    </section>
+
+    <section class="content-section">
+      <h2>Mifflin-St Jeor vs Katch-McArdle: Which Should You Use?</h2>
+      <p>
+        Mifflin-St Jeor needs only age, sex, height, and weight, so it is a practical default for most adults. Katch-McArdle uses lean body mass instead, which can suit people who have a reasonably accurate body-fat estimate, such as some lifters.
+      </p>
+      <p>
+        The catch is that Katch-McArdle is only as good as the body-fat number you enter. If that estimate is off, the result will be off too. Without a trustworthy body-fat figure, Mifflin-St Jeor is usually a more practical starting point. You can estimate body fat with our <a href="/tools/nutrition/body-fat-calculator/">Body Fat Calculator</a>.
+      </p>
+      <p>
+        Whichever you choose, no TDEE calculator is exact. Use the result as a starting point and compare it with your real weight trend over 2–3 weeks.
       </p>
     </section>
 
@@ -434,12 +477,25 @@ const jsonLdSafe = (value: unknown) =>
     </section>
 
     <section class="content-section">
-      <h2>Using TDEE for Weight Loss and Cutting</h2>
+      <h2>Should You Add Exercise Calories to Your TDEE?</h2>
+      <p>
+        Usually not. The activity multiplier already reflects your average weekly movement, including workouts, so adding the calories shown by a fitness tracker on top of your TDEE can count the same activity twice.
+      </p>
+      <p>
+        If your routine changes noticeably, adjust the activity level instead and check the result against your average weight trend. Wearable calorie estimates can also be imprecise, which is another reason to rely on your own weight trend.
+      </p>
+    </section>
+
+    <section class="content-section">
+      <h2>TDEE and Calorie Deficit: Using TDEE for Weight Loss</h2>
       <p>
         A calorie deficit occurs when average calorie intake is lower than energy expenditure. This calculator displays illustrative targets 300 and 500 calories below estimated maintenance.
       </p>
       <p>
-        For a more focused starting estimate, visit the <a href="/tools/nutrition/calorie-deficit-calculator/">Calorie Deficit Calculator</a>.
+        Because TDEE is an estimate, treat these numbers as a starting point: track your intake and average weekly weight for 2–3 weeks, then adjust gradually.
+      </p>
+      <p>
+        For a more focused starting estimate, including a target and timeline, visit the <a href="/tools/nutrition/calorie-deficit-calculator/">Calorie Deficit Calculator</a>.
       </p>
     </section>
 
@@ -474,9 +530,10 @@ const jsonLdSafe = (value: unknown) =>
           </a>
         </li>
         <li>
-          <a href="https://pubmed.ncbi.nlm.nih.gov/1957828/" target="_blank" rel="noopener noreferrer">
-            Cunningham (1991) — Body Composition as a Determinant of Energy Expenditure
-          </a>
+          Katch FI, McArdle WD — exercise physiology textbooks that describe the lean-body-mass equation used in the Katch-McArdle method (not available as a free online article).
+        </li>
+        <li>
+          Cunningham JJ (1980) — A reanalysis of the factors influencing basal metabolic rate in normal adults. <em>Am J Clin Nutr</em> 33:2372–2374 (source of the separate Cunningham equation mentioned above).
         </li>
         <li>
           <a href="https://www.niddk.nih.gov/health-information/weight-management" target="_blank" rel="noopener noreferrer">
@@ -492,7 +549,7 @@ const jsonLdSafe = (value: unknown) =>
         {faqs.map((faq) => (
           <details>
             <summary>{faq.question}</summary>
-            <p>{faq.answer}</p>
+            <p set:html={faq.answer} />
           </details>
         ))}
       </div>
@@ -1070,15 +1127,15 @@ const jsonLdSafe = (value: unknown) =>
       } else {
         const ftRaw = heightFtEl.value.trim();
         const inRaw = heightInEl.value.trim();
-        
+
         if (ftRaw === "" && inRaw === "") {
           preservedHeightCm = null;
           return;
         }
-        
+
         const ft = ftRaw === "" ? 0 : Number(ftRaw);
         const inches = inRaw === "" ? 0 : Number(inRaw);
-        
+
         if (ftRaw.includes("e") || inRaw.includes("e")) {
           preservedHeightCm = null;
           return;
@@ -1101,8 +1158,8 @@ const jsonLdSafe = (value: unknown) =>
       // precision (e.g., 178 cm → 5 ft 10 in → 177.8 cm).
 
       if (preservedWeightKg !== null && preservedWeightKg > 0) {
-        weightEl.value = next === "metric" 
-          ? preservedWeightKg.toFixed(1) 
+        weightEl.value = next === "metric"
+          ? preservedWeightKg.toFixed(1)
           : (preservedWeightKg / LB_TO_KG).toFixed(1);
       } else {
         weightEl.value = "";
@@ -1155,12 +1212,12 @@ const jsonLdSafe = (value: unknown) =>
         btn.classList.toggle("active", isActive);
         btn.setAttribute("aria-pressed", String(isActive));
       });
-      
+
       const isKatch = next === "katch";
       bodyFatField.hidden = !isKatch;
       sexField.hidden = isKatch;
       ageField.hidden = isKatch;
-      
+
       if (!isKatch) {
         heightImperialField.hidden = unitSystem === "metric";
         heightMetricField.hidden = unitSystem === "imperial";
@@ -1168,7 +1225,7 @@ const jsonLdSafe = (value: unknown) =>
         heightImperialField.hidden = true;
         heightMetricField.hidden = true;
       }
-      
+
       showErrors = false;
       resetResult();
       immediateCalculate();
@@ -1303,16 +1360,16 @@ const jsonLdSafe = (value: unknown) =>
         const row = document.createElement('tr');
         const goalCell = document.createElement('td');
         const valueCell = document.createElement('td');
-        
+
         goalCell.textContent = goal.label;
-        
+
         if (goal.adjustment < 0 && value < 1200) {
           valueCell.textContent = 'Not displayed*';
           hasLowTarget = true;
         } else {
           valueCell.textContent = `${value.toLocaleString()} kcal`;
         }
-        
+
         row.append(goalCell, valueCell);
         targetTableBody.appendChild(row);
       }
@@ -1324,15 +1381,16 @@ const jsonLdSafe = (value: unknown) =>
         warningEl.setAttribute("hidden", "");
       }
 
-      // Macro Teaser
-      const pCals = roundedTdee * 0.40;
-      const cCals = roundedTdee * 0.30;
-      const fCals = roundedTdee * 0.30;
+      // Macro teaser: protein from body weight (1.6 g/kg), fat about 25% of
+      // calories, carbs fill the remainder. Matches the Protein Calculator range.
+      const proteinG = round0(weightKg * 1.6);
+      const fatG = round0((roundedTdee * 0.25) / 9);
+      const carbsG = Math.max(0, round0((roundedTdee - proteinG * 4 - fatG * 9) / 4));
 
       macroTargetEl.textContent = roundedTdee.toLocaleString();
-      macroProteinEl.textContent = round0(pCals / 4).toLocaleString();
-      macroCarbsEl.textContent = round0(cCals / 4).toLocaleString();
-      macroFatEl.textContent = round0(fCals / 9).toLocaleString();
+      macroProteinEl.textContent = proteinG.toLocaleString();
+      macroCarbsEl.textContent = carbsG.toLocaleString();
+      macroFatEl.textContent = fatG.toLocaleString();
       macroTeaser.hidden = false;
 
       resultsEl.hidden = false;
@@ -1361,7 +1419,9 @@ const jsonLdSafe = (value: unknown) =>
         if (el === weightEl) syncPreservedWeight();
         if (el === heightFtEl || el === heightInEl || el === heightCmEl) syncPreservedHeight();
         showErrors = false;
-        resetResult();
+        // Keep the current result visible while typing (avoids layout jumps on
+        // mobile). calculate() updates it, or hides it if the inputs are invalid.
+        errorEl.setAttribute("hidden", "");
         scheduleCalculate();
       });
       el.addEventListener("blur", () => {
@@ -1376,7 +1436,6 @@ const jsonLdSafe = (value: unknown) =>
 
     activityEl.addEventListener("change", () => {
       showErrors = false;
-      resetResult();
       immediateCalculate();
     });
 
