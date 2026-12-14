@@ -1444,6 +1444,7 @@ const jsonLdSafe = (value: unknown) =>
         calculateTimeout = null;
 
         if (areRequiredFieldsFilled()) {
+          showErrors = true;
           calculate();
         }
       }, DEBOUNCE_MS);
