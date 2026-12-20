@@ -1,878 +1,1647 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import RelatedTools from '../../../components/RelatedTools.astro';
+
+const breadcrumbs = [
+  { name: 'Home', href: '/' },
+  { name: 'Tools', href: '/tools/' },
+  { name: 'Strength', href: '/tools/strength/' },
+  { name: '1RM Calculator' },
+];
+
+const faqs = [
+  {
+    question: 'What is a 1RM calculator?',
+    answer:
+      'A 1RM calculator estimates the maximum weight you could lift for one repetition from a lighter weight and completed repetition count. It uses a mathematical prediction equation rather than directly testing your maximum.',
+  },
+  {
+    question: 'Which 1RM formula is the most accurate?',
+    answer:
+      'No formula is guaranteed to be the most accurate for every lifter, exercise, or rep range. Epley, Brzycki, Lander, and Lombardi can produce different estimates, so it is useful to treat the result as an estimate rather than a guaranteed maximum.',
+  },
+  {
+    question: 'How many reps give the most accurate 1RM estimate?',
+    answer:
+      'Lower-repetition submaximal sets taken close to technical failure are generally a practical choice for estimating 1RM. Research supports caution with higher-repetition inputs, particularly above 10 reps, where prediction results can be more variable.',
+  },
+  {
+    question: 'Do reps need to be taken to failure for a 1RM estimate?',
+    answer:
+      'Most traditional 1RM prediction equations were developed using repetitions performed to fatigue or failure. Use a hard set taken close to technical failure and count only successfully completed reps. If you stop with several reps in reserve, the estimate may be less representative of your actual maximum.',
+  },
+  {
+    question: 'Can I calculate my 1RM using more than 10 reps?',
+    answer:
+      'Yes, but prediction uncertainty can increase as the number of repetitions rises, and different equations may diverge more. Research on bench press has found useful prediction from submaximal sets while supporting caution with higher-repetition inputs.',
+  },
+  {
+    question: 'Why can my 1RM estimate differ between bench press and squat?',
+    answer:
+      '1RM prediction accuracy can vary by exercise because different lifts involve different movement patterns, muscle groups, technique demands, and fatigue characteristics. A formula that gives a useful estimate for one lift is not automatically equally accurate for another.',
+  },
+  {
+    question: 'What is the difference between 1RM and PR?',
+    answer:
+      'A 1RM describes your current single-rep capacity — the most you could lift today under normal conditions. A PR (personal record) is your all-time heaviest successfully completed lift and may not reflect your current ability. For percentage-based programming, base percentages on your current 1RM rather than your PR.',
+  },
+  {
+    question: 'How do I calculate 1RM for weighted pull-ups or dips?',
+    answer:
+      'Enter the total load — your bodyweight plus any added weight. For example, if you weigh 80 kg and add 20 kg, enter 100 kg. If you weigh 180 lb and add a 45 lb plate, enter 225 lb. Count only strict, full-range reps and do not include band assistance or a spotter\u2019s help.',
+  },
+  {
+    question: 'Should I include the barbell weight in my 1RM calculation?',
+    answer:
+      'Yes. Enter the total load you lifted, including the bar and plates. Because barbell weights vary, use the actual weight of the bar you trained with rather than assuming a universal bar weight.',
+  },
+  {
+    question: 'What is a 1RM percentage chart used for?',
+    answer:
+      'A 1RM percentage chart converts an estimated maximum into training loads. Coaches and lifters commonly use percentages of 1RM to describe training intensity, but the exact repetitions possible at a percentage vary by person, exercise, and program.',
+  },
+  {
+    question: 'Does this formula work the same for men and women?',
+    answer:
+      'These general prediction equations can be used with both men and women. However, prediction accuracy can vary with the exercise, population, training experience, repetition range, and testing conditions.',
+  },
+  {
+    question: 'Is estimating a 1RM better than testing a true 1-rep max?',
+    answer:
+      'An estimate can be a practical alternative when you do not want to perform a true maximal single. A direct 1RM test measures actual performance under the test conditions, but it involves heavier loading and should be approached with appropriate technique, preparation, equipment, and safety considerations.',
+  },
+  {
+    question: 'How often should you test your one-rep max?',
+    answer:
+      'There is no universal schedule. Most lifters test or re-estimate their 1RM after a training block (typically every 4 to 8 weeks), when working weights have meaningfully shifted, or when starting a new program that requires fresh percentages. Frequent maximal testing increases fatigue and injury risk.',
+  },
+  {
+    question: 'How do you warm up for a 1RM attempt?',
+    answer:
+      'Progressive warm-up sets — starting light and gradually increasing the load toward your estimated 1RM — are common practice before a heavy single. The exact ramp depends on the lift, training history and how heavy the target attempt is. Use the Warm-Up Set Calculator to generate a percentage-based sequence from your estimated 1RM.',
+  },
+];
+
+const appSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  '@id': 'https://repmaths.com/tools/strength/1rm-calculator/#calculator',
+  name: '1RM Calculator',
+  alternateName: [
+    'One Rep Max Calculator',
+    'One Repetition Maximum Calculator',
+  ],
+  url: 'https://repmaths.com/tools/strength/1rm-calculator/',
+  description:
+    'Free 1RM calculator using Epley, Brzycki, Lander or Lombardi formulas. Estimate your one-rep max in lb or kg with 4-formula comparison and a % chart.',
+  applicationCategory: 'HealthApplication',
+  operatingSystem: 'Any',
+  browserRequirements: 'Requires JavaScript',
+  inLanguage: 'en',
+  isAccessibleForFree: true,
+  featureList: [
+    'Estimate 1RM from weight and reps',
+    'Four prediction formulas (Epley, Brzycki, Lander, Lombardi)',
+    'Arithmetic average of all four formulas',
+    'Optional bodyweight strength ratio',
+    'Plate-friendly rounding',
+    'High-rep accuracy warning',
+    'Percentage-based training weights chart',
+    'Pounds and kilograms support',
+  ],
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'USD',
+  },
+  publisher: {
+    '@id': 'https://repmaths.com/#organization',
+  },
+  isPartOf: {
+    '@id': 'https://repmaths.com/#website',
+  },
+};
+
+const jsonLdSafe = (value: unknown) =>
+  JSON.stringify(value).replace(/</g, '\\u003c');
 ---
 
 <Base
-  title="1RM Calculator — Calculate Your One Rep Max (4 Formulas)"
-  description="Free 1RM calculator using Epley, Brzycki, Lander, and Lombardi formulas. Estimate your one-rep max in pounds (lbs) or kilograms (kg) for squat, bench press, deadlift, and other lifts."
+  title="One Rep Max Calculator (1RM) – 4 Formulas & % Chart | RepMaths"
+  description="Free 1RM calculator using Epley, Brzycki, Lander & Lombardi formulas. Estimate one-rep max in lb or kg. Includes 4-formula comparison & % chart."
+  breadcrumbs={breadcrumbs}
+  faqs={faqs}
 >
-  <script type="application/ld+json" set:html={JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "1RM Calculator",
-    "applicationCategory": "HealthApplication",
-    "operatingSystem": "Any",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    },
-    "description": "Free online calculator that estimates a lifter's one-rep max from a submaximal weight and rep count using the Epley, Brzycki, Lander, or Lombardi formula."
-  })} />  <section class="hero">
-    <h1>1RM Calculator</h1>
-    <p>
-      Estimate your one-rep max from a completed set using pounds (lbs) or
-      kilograms (kg) for bench press, squat, deadlift, overhead press, and
-      other strength exercises.
-    </p>
-  </section>  <section class="calc-card">
-    <div class="field">
-      <label>Unit</label>
-      <div class="unit-toggle">
-        <button
-          type="button"
-          id="unit-lb"
-          class="active"
-          aria-pressed="true"
-        >
-          lb
-        </button>
-        <button
-          type="button"
-          id="unit-kg"
-          aria-pressed="false"
-        >
-          kg
-        </button>
+  <script
+    type="application/ld+json"
+    set:html={jsonLdSafe(appSchema)}
+  />
+
+  <div class="tool-page">
+    <header class="tool-header">
+      <p class="eyebrow">Strength Training</p>
+      <h1>One Rep Max Calculator (1RM)</h1>
+      <p class="intro">
+        Estimate your one-rep max from a completed set using pounds (lb) or
+        kilograms (kg). Compare four established prediction formulas, see an
+        arithmetic average, and check the result against your bodyweight.
+      </p>
+    </header>
+
+    <aside class="quick-answer" aria-label="1RM quick answer">
+      <p>
+        <strong>Example:</strong> 185 lb for 5 reps gives an Epley estimate of
+        <strong>215.8 lb</strong> and a Brzycki estimate of
+        <strong>208.1 lb</strong>. The arithmetic average of all four formulas
+        is about <strong>213 lb</strong> (an informal reference, not a
+        validated improvement in accuracy). A clean set of 3–5 reps is often
+        a useful starting point for many lifters.
+      </p>
+    </aside>
+
+    <section id="calculator" class="calculator-card" aria-labelledby="calculator-heading">
+      <h2 id="calculator-heading">Calculate Your One-Rep Max</h2>
+
+      <form id="orm-form" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <span class="field-label" id="unit-label">Unit</span>
+            <div class="unit-toggle" role="group" aria-labelledby="unit-label">
+              <button type="button" class="unit-btn active" id="unit-lb" aria-pressed="true">Pounds (lb)</button>
+              <button type="button" class="unit-btn" id="unit-kg" aria-pressed="false">Kilograms (kg)</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="field-label" id="formula-label">Formula</span>
+            <div class="unit-toggle" role="group" aria-labelledby="formula-label">
+              <button type="button" class="unit-btn active" data-formula="epley" aria-pressed="true">Epley</button>
+              <button type="button" class="unit-btn" data-formula="brzycki" aria-pressed="false">Brzycki</button>
+              <button type="button" class="unit-btn" data-formula="lander" aria-pressed="false">Lander</button>
+              <button type="button" class="unit-btn" data-formula="lombardi" aria-pressed="false">Lombardi</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="weight">Weight lifted (<span class="unit-text">lb</span>)</label>
+            <div class="input-with-unit">
+              <input id="weight" type="number" placeholder="e.g. 185" inputmode="decimal" min="0" step="any" autocomplete="off" aria-describedby="weight-help error" />
+              <span class="unit-text">lb</span>
+            </div>
+            <p class="field-help" id="weight-help">Include the bar and all plates.</p>
+          </div>
+
+          <div class="field">
+            <label for="reps">Reps completed</label>
+            <div class="input-with-unit">
+              <input id="reps" type="number" placeholder="e.g. 5" inputmode="numeric" min="1" max="30" step="1" autocomplete="off" aria-describedby="reps-help error" />
+              <span>reps</span>
+            </div>
+            <p class="field-help" id="reps-help">Enter successful reps from a hard set taken close to technical failure. Do not count failed reps. Sets stopped well before failure may produce less representative estimates. Estimates from more than 10 reps should be interpreted cautiously.</p>
+          </div>
+
+          <div class="field full">
+            <label for="round-to">Round % chart weights to</label>
+            <select id="round-to">
+              <option value="exact">Exact</option>
+              <option value="small">Nearest 2.5 lb / 1.25 kg</option>
+              <option value="large">Nearest 5 lb / 2.5 kg</option>
+            </select>
+            <p class="field-help">The rounding applies to the % chart below, not to the estimated 1RM itself.</p>
+          </div>
+
+          <div class="field full">
+            <label for="bodyweight">Bodyweight (optional — for strength ratio) (<span class="unit-text">lb</span>)</label>
+            <div class="input-with-unit">
+              <input id="bodyweight" type="number" placeholder="e.g. 180" inputmode="decimal" min="0" step="any" autocomplete="off" aria-describedby="bodyweight-help error" />
+              <span class="unit-text">lb</span>
+            </div>
+            <p class="field-help" id="bodyweight-help">Enter your bodyweight to see your 1RM as a multiple of bodyweight (e.g. 1.2× BW).</p>
+          </div>
+        </div>
+
+        <p id="error" class="message error" role="alert" hidden></p>
+        <button type="submit" class="calc-btn" id="calc-btn">Calculate 1RM</button>
+      </form>
+
+      <div id="announcement" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+      <div id="results" class="results" hidden>
+        <div class="result-primary">
+          <span class="result-label" id="result-label">Estimated One-Rep Max</span>
+          <strong id="result-main">—</strong>
+          <span class="result-unit" id="result-unit">lb</span>
+          <span class="result-secondary" id="result-summary"></span>
+          <span class="result-secondary" id="result-average"></span>
+          <span class="result-secondary" id="result-ratio"></span>
+        </div>
+
+        <p id="high-rep-warning" class="message warning" hidden></p>
+
+        <h3>Training weights by % of 1RM</h3>
+        <p class="calculator-note">
+          Training weights at 60–95% of your estimated 1RM. The rounding
+          option you selected applies to each load. The actual number of reps
+          at a given percentage varies between lifters and exercises.
+        </p>
+        <div class="comparison-table-wrap" role="region" aria-label="Training weights by percentage of estimated 1RM" tabindex="0">
+          <table class="dynamic-chart-table">
+            <caption>Training weights at 60–95% of your estimated 1RM</caption>
+            <thead>
+              <tr>
+                <th scope="col">% of 1RM</th>
+                <th scope="col">Weight</th>
+              </tr>
+            </thead>
+            <tbody id="result-table-body"></tbody>
+          </table>
+        </div>
+
+        <h3>Compare 1RM formulas</h3>
+        <div class="comparison-table-wrap" role="region" aria-label="Comparison of 1RM formulas" tabindex="0">
+          <table class="dynamic-chart-table" id="formula-table">
+            <caption>Estimated 1RM across prediction equations</caption>
+            <thead>
+              <tr>
+                <th scope="col">Formula</th>
+                <th scope="col">Estimated 1RM</th>
+              </tr>
+            </thead>
+            <tbody id="formula-table-body"></tbody>
+          </table>
+        </div>
+
+        <div class="result-actions">
+          <a class="btn-primary" href="/tools/strength/1rm-percentage-calculator/">Calculate 1RM Percentages</a>
+          <a class="btn-secondary" href="/tools/equipment/plate-calculator/">Load the Bar</a>
+        </div>
+
+        <p class="calculator-note">
+          Need to load this weight on a barbell?
+          <a href="/tools/equipment/plate-calculator/">Use the Barbell Plate Calculator</a>
+          to find the plates needed on each side. Or estimate a
+          <a href="/tools/strength/rep-max-calculator/">target weight for a specific rep count</a>.
+        </p>
       </div>
-    </div><div class="field">
-  <label>Formula</label>
-  <div class="unit-toggle">
-    <button
-      type="button"
-      id="formula-epley"
-      class="active"
-      aria-pressed="true"
-    >
-      Epley
-    </button>
-    <button
-      type="button"
-      id="formula-brzycki"
-      aria-pressed="false"
-    >
-      Brzycki
-    </button>
-    <button
-      type="button"
-      id="formula-lander"
-      aria-pressed="false"
-    >
-      Lander
-    </button>
-    <button
-      type="button"
-      id="formula-lombardi"
-      aria-pressed="false"
-    >
-      Lombardi
-    </button>
+
+      <p class="calculator-note">
+        Results are mathematical estimates based on established
+        repetition-based prediction equations, not a direct measurement of
+        your maximum. Accuracy varies with rep count, technique, and
+        individual factors. This is not medical advice.
+      </p>
+    </section>
+
+    <section class="content-section">
+      <h2>What Is a 1RM?</h2>
+      <p>
+        Your <strong>one-rep max (1RM)</strong> is the heaviest weight you can
+        successfully lift for one repetition of a specific exercise using a
+        defined technique and range of motion. A 1RM calculator estimates that
+        number from a submaximal set instead of requiring you to attempt a true
+        maximum.
+      </p>
+      <p>
+        An estimated 1RM is useful for tracking strength, setting
+        percentage-based training weights, comparing training sessions, and
+        choosing a starting point for a strength program. It is still an
+        estimate rather than a direct measurement of your maximum performance.
+      </p>
+
+      <h3>1RM vs PR — what's the difference?</h3>
+      <p>
+        A <strong>1RM</strong> describes your <em>current</em> single-rep
+        capacity — the most you could lift today under normal conditions. A
+        <strong>PR (personal record)</strong> is your <em>all-time</em>
+        heaviest successfully completed lift, and it may not reflect your
+        current ability. If you hit 225 lb three months ago but have since
+        taken a break, your PR is still 225 while your current 1RM might be
+        lower. For programming percentage-based training, base percentages on
+        your current 1RM rather than your PR.
+      </p>
+
+      <p>
+        For percentage-based working weights, use the
+        <a href="/tools/strength/1rm-percentage-calculator/">1RM Percentage Calculator</a>.
+        To target a specific rep count instead, use the
+        <a href="/tools/strength/rep-max-calculator/">Rep Max Calculator</a>.
+      </p>
+    </section>
+
+    <section class="content-section">
+      <h2>How to Calculate Your 1RM</h2>
+      <p>
+        Enter the total weight you lifted and the number of completed
+        repetitions. Select pounds (lb) or kilograms (kg), choose a prediction
+        formula, and calculate your estimated one-rep max.
+      </p>
+      <ol>
+        <li>Enter the total weight you successfully lifted (for barbells, bar + plates).</li>
+        <li>Enter the number of completed reps.</li>
+        <li>Optionally enter your bodyweight for a strength ratio.</li>
+        <li>Choose lb or kg.</li>
+        <li>Select a prediction formula. The results will also show a comparison of the available formulas.</li>
+        <li>Calculate your estimated one-rep max.</li>
+      </ol>
+      <p>
+        Use a hard set taken close to technical failure, with consistent
+        technique and range of motion. Count only successfully completed reps.
+        If you stop with several reps in reserve, the estimate may be less
+        representative of your actual maximum. Do not treat the calculator
+        as a guarantee that you can lift the displayed number.
+      </p>
+      <p>
+        For most users, a recent hard set in the 3–5 rep range is a more
+        useful starting point than a very high-repetition set. Research on
+        repetition-based prediction has found useful relationships between
+        repetition performance and measured 1RM, while also showing that
+        prediction error can vary with the repetition range and equation.
+        <a href="https://pubmed.ncbi.nlm.nih.gov/7500624/" target="_blank" rel="noopener noreferrer">Read the Mayhew et al. (1995) study</a>.
+      </p>
+    </section>
+
+    <section class="content-section">
+      <h2>Worked Example: 185 lb × 5 Reps</h2>
+      <p>
+        If you bench press 185 lb for 5 reps, different prediction equations
+        produce different estimates. Here is what each formula gives:
+      </p>
+      <div class="formula-box">
+        <strong>Example: 185 lb × 5 reps</strong>
+        <br /><br />
+        Epley: <strong>215.8 lb</strong>
+        <br />
+        Brzycki: <strong>208.1 lb</strong>
+        <br />
+        Lander: <strong>210.4 lb</strong>
+        <br />
+        Lombardi: <strong>217.3 lb</strong>
+        <br />
+        Arithmetic average of all four: <strong>≈ 213 lb</strong>
+      </div>
+      <p>
+        The difference is important: a 1RM formula is a prediction model, not
+        a direct measurement. Mayhew and colleagues noted that averaging two
+        equations may reduce error, though that finding was not validated for
+        averaging all four equations shown here — the four-formula arithmetic
+        average is an informal reference, not a scientifically validated
+        superior estimate.
+        <a href="https://pubmed.ncbi.nlm.nih.gov/7500624/" target="_blank" rel="noopener noreferrer">View the PubMed study</a>.
+      </p>
+    </section>
+
+    <section class="content-section">
+      <h2>1RM Percentage Chart &amp; Training Zones</h2>
+      <p>
+        A 1RM percentage chart helps translate your estimated maximum into
+        training loads. Strength programs commonly use percentages of 1RM to
+        describe training intensity, but the number of repetitions a person
+        can perform at a given percentage varies between exercises and
+        individuals.
+      </p>
+      <div class="comparison-table-wrap" role="region" aria-label="1RM training zones" tabindex="0">
+        <table>
+          <caption>Common reference zones for 1RM-based training</caption>
+          <thead>
+            <tr>
+              <th scope="col">% of 1RM</th>
+              <th scope="col">General use</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>90–100%</td><td>Very heavy, low-repetition strength work</td></tr>
+            <tr><td>80–89%</td><td>Heavy strength-focused work</td></tr>
+            <tr><td>70–79%</td><td>Moderate-load strength and higher-volume work</td></tr>
+            <tr><td>60–69%</td><td>Lighter-load technique and higher-repetition work</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        These are reference ranges, not universal rep prescriptions. The
+        number of repetitions a person can perform at a given percentage
+        varies with training experience, exercise, fatigue, technique and
+        individual characteristics.
+      </p>
+      <p>
+        Current resistance-training evidence supports heavier loads for
+        maximizing strength adaptations, while hypertrophy can be achieved
+        across a broader range of loading when training is appropriately
+        structured.
+        <a href="https://pubmed.ncbi.nlm.nih.gov/41843416/" target="_blank" rel="noopener noreferrer">Review the 2026 ACSM position stand</a>.
+      </p>
+      <p>
+        To turn your estimated max into exact percentage-based numbers, use
+        the
+        <a href="/tools/strength/1rm-percentage-calculator/">1RM Percentage Calculator</a>.
+      </p>
+    </section>
+
+    <section class="content-section">
+      <h2>The 4 Core 1RM Formulas Explained</h2>
+      <p>
+        The calculator offers four established repetition-based prediction
+        equations. Each formula models the relationship between weight and
+        repetitions differently, so the same set can produce different
+        estimated 1RMs.
+      </p>
+
+      <h3>1. Epley Formula</h3>
+      <div class="formula-box">
+        <code>1RM = Weight × (1 + Reps / 30)</code>
+      </div>
+      <p>
+        Epley uses a simple linear relationship between the weight lifted
+        and repetitions completed. It is widely used because it is simple
+        to calculate and easy to apply to percentage-based training.
+      </p>
+
+      <h3>2. Brzycki Formula</h3>
+      <div class="formula-box">
+        <code>1RM = Weight × 36 / (37 − Reps)</code>
+      </div>
+      <p>
+        Brzycki is a commonly used repetition-based prediction equation. In a
+        1995 bench press study of 220 men, Mayhew and colleagues found it was
+        the most accurate of the six prediction equations tested when subjects
+        completed 10 or fewer repetitions to failure. That finding applies to
+        that study population and should not be interpreted as proof that
+        Brzycki is universally the most accurate formula for every lifter or
+        situation.
+        <a href="https://pubmed.ncbi.nlm.nih.gov/7500624/" target="_blank" rel="noopener noreferrer">Read the study</a>.
+      </p>
+      <p>
+        The Brzycki denominator reaches zero at 37 reps. This calculator
+        limits all inputs to 30 reps, so that mathematical boundary cannot
+        be reached.
+      </p>
+
+      <h3>3. Lander Formula</h3>
+      <div class="formula-box">
+        <code>1RM = (100 × Weight) / (101.3 − 2.67123 × Reps)</code>
+      </div>
+      <p>
+        Lander is another established repetition-based prediction equation.
+        Because its denominator changes with the repetition count, the
+        calculator prevents calculations when the denominator is no longer
+        positive.
+      </p>
+
+      <h3>4. Lombardi Formula</h3>
+      <div class="formula-box">
+        <code>1RM = Weight × Reps^0.10</code>
+      </div>
+      <p>
+        Lombardi uses a non-linear power relationship between repetitions
+        and estimated maximum strength. Like the other equations, its output
+        should be interpreted as an estimate rather than a direct measurement.
+      </p>
+    </section>
+
+    <section class="content-section">
+      <h2>Why Can 1RM Estimates Differ Between Exercises?</h2>
+      <p>
+        Your estimated 1RM can change depending on the formula, number of
+        repetitions, fatigue, technique, range of motion, training experience
+        and how close the input set was to failure.
+      </p>
+      <p>
+        Two lifters can perform the same percentage of their 1RM for
+        different numbers of repetitions. A 2024 meta-regression by Nuzzo
+        and colleagues found little influence from sex, age or training
+        status on the general relationship, but repetition capacity differed
+        between exercises, including bench press and leg press. This is one
+        reason percentage tables and 1RM equations should be treated as
+        useful planning references rather than exact predictions of
+        individual performance.
+        <a href="https://doi.org/10.1007/s40279-023-01937-7" target="_blank" rel="noopener noreferrer">Read the 2024 meta-regression</a>.
+      </p>
+      <p>
+        If your estimates look unusually different, compare more than one
+        formula and use a clean lower-repetition set as another reference
+        point.
+      </p>
+    </section>
+
+    <section class="content-section">
+      <h2>Loading the Weight: Barbell, Dumbbells, and Bodyweight Lifts</h2>
+      <p>
+        For a <strong>barbell lift</strong>, enter the total load — the bar
+        plus all plates. A 45 lb (20 kg) Olympic bar is common, but barbell
+        weights vary by type, manufacturer, and gym.
+      </p>
+      <p>
+        For a <strong>dumbbell lift</strong>, enter the total combined weight
+        of both dumbbells. For example, 80 lb per hand = 160 lb total. Do not
+        compare dumbbell estimates directly to barbell numbers — movement
+        patterns and stability demands differ.
+      </p>
+      <p>
+        For <strong>weighted pull-ups or dips</strong>, enter your bodyweight
+        plus any added weight. If you weigh 80 kg and add 20 kg, enter 100 kg.
+        Count only strict, full-range reps with no band assistance or
+        spotter help.
+      </p>
+      <p>
+        Once you know the target weight, the
+        <a href="/tools/equipment/plate-calculator/">Barbell Plate Calculator</a>
+        shows the plates needed on each side.
+      </p>
+    </section>
+
+    <section class="content-section">
+      <h2>Warm-Up for a 1RM Attempt</h2>
+      <p>
+        Progressive warm-up sets — starting light and gradually increasing
+        the load toward your estimated 1RM — are common practice before a
+        heavy single. The exact ramp depends on the lift, training history,
+        and how heavy the target attempt is. Give yourself a few minutes of
+        rest before the attempt.
+      </p>
+      <p>
+        Use the
+        <a href="/tools/training/warm-up-set-calculator/">Warm-Up Set Calculator</a>
+        to generate a percentage-based warm-up sequence from your estimated
+        1RM. For a full training cycle built from your 1RM, try the
+        <a href="/tools/training/531-calculator/">5/3/1 Calculator</a>.
+      </p>
+    </section>
+
+    <section class="content-section">
+      <h2>When Should You Use an Estimated 1RM?</h2>
+      <p>
+        An estimated 1RM can be useful when you want to plan percentage-based
+        training, monitor strength changes or choose working weights without
+        repeatedly attempting a true maximum.
+      </p>
+      <p>
+        A true 1RM test directly measures your performance under the testing
+        conditions, but it requires substantially heavier loading. Heavy
+        lifting should be performed with appropriate preparation, technique,
+        equipment and safety precautions, ideally with a spotter.
+      </p>
+      <p>
+        If you prefer to use a more conservative training value instead of
+        your estimated 1RM, use our
+        <a href="/tools/training/training-max-calculator/">Training Max Calculator</a>.
+      </p>
+    </section>
+
+    <section class="content-section sources">
+      <h2>Sources &amp; Methodology</h2>
+      <p>
+        RepMaths uses established repetition-based equations to estimate
+        1RM from submaximal performance. The calculator does not claim that
+        one equation is universally superior. Prediction accuracy depends on
+        factors including exercise, repetition range, population, equation
+        and testing conditions. The result should therefore be used as a
+        practical training estimate rather than a laboratory measurement.
+      </p>
+      <ul>
+        <li>
+          Mayhew JL, Prinster JL, Ware JS, Zimmer DL, Arabas JR, Bemben MG.
+          <a href="https://pubmed.ncbi.nlm.nih.gov/7500624/" target="_blank" rel="noopener noreferrer">Muscular endurance repetitions to predict bench press strength in men of different training levels</a>.
+          <em>Journal of Sports Medicine and Physical Fitness</em>. 1995;35(2):108–113. PMID: 7500624.
+        </li>
+        <li>
+          LeSuer DA, McCormick JH, Mayhew JL, Wasserstein RL, Arnold MD.
+          <a href="https://doi.org/10.1519/00124278-199711000-00001" target="_blank" rel="noopener noreferrer">The Accuracy of Prediction Equations for Estimating 1-RM Performance in the Bench Press, Squat, and Deadlift</a>.
+          <em>Journal of Strength and Conditioning Research</em>. 1997;11(4):211–213.
+          doi:10.1519/00124278-199711000-00001.
+        </li>
+        <li>
+          Reynolds JM, Gordon TJ, Robergs RA.
+          <a href="https://pubmed.ncbi.nlm.nih.gov/16937972/" target="_blank" rel="noopener noreferrer">Prediction of one repetition maximum strength from multiple repetition maximum testing and anthropometry</a>.
+          <em>Journal of Strength and Conditioning Research</em>. 2006;20(3):584–592.
+          doi:10.1519/R-15304.1. PMID: 16937972.
+        </li>
+        <li>
+          Grgic J, Lazinica B, Schoenfeld BJ, Pedisic Z.
+          <a href="https://pubmed.ncbi.nlm.nih.gov/32681399/" target="_blank" rel="noopener noreferrer">Test-Retest Reliability of the One-Repetition Maximum (1RM) Strength Assessment: a Systematic Review</a>.
+          <em>Sports Medicine – Open</em>. 2020;6(1):31.
+          doi:10.1186/s40798-020-00260-z. PMID: 32681399.
+        </li>
+        <li>
+          Nuzzo JL, Pinto MD, Nosaka K, Steele J.
+          <a href="https://doi.org/10.1007/s40279-023-01937-7" target="_blank" rel="noopener noreferrer">Maximal Number of Repetitions at Percentages of the One Repetition Maximum: A Meta-Regression and Moderator Analysis of Sex, Age, Training Status, and Exercise</a>.
+          <em>Sports Medicine</em>. 2024;54(2):303–321.
+          doi:10.1007/s40279-023-01937-7.
+        </li>
+        <li>
+          Currier BS, D'Souza AC, Fiatarone Singh MA, et al.
+          <a href="https://pubmed.ncbi.nlm.nih.gov/41843416/" target="_blank" rel="noopener noreferrer">American College of Sports Medicine Position Stand: Resistance Training Prescription for Muscle Function, Hypertrophy, and Physical Performance in Healthy Adults: An Overview of Reviews</a>.
+          <em>Medicine &amp; Science in Sports &amp; Exercise</em>. 2026;58(4):851–872.
+          doi:10.1249/MSS.0000000000003897.
+        </li>
+      </ul>
+      <p>
+        This calculator is intended for healthy adults using normal resistance
+        training. It is not medical advice and does not replace individualized
+        coaching, clinical assessment or appropriate spotting and safety
+        equipment for heavy lifting.
+      </p>
+    </section>
+
+    <section class="content-section">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        {faqs.map((faq) => (
+          <details>
+            <summary>{faq.question}</summary>
+            <p>{faq.answer}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <RelatedTools currentToolId="1rm-calculator" />
   </div>
-</div>
 
-<div class="field">
-  <label for="weight">Weight Lifted</label>
-  <input
-    type="number"
-    id="weight"
-    placeholder="e.g. 185"
-    inputmode="decimal"
-    min="0"
-    step="any"
-    autocomplete="off"
-  />
-</div>
+  <style>
+    .tool-page {
+      max-width: 900px;
+      margin: 0 auto;
+    }
 
-<div class="field">
-  <label for="reps">Reps Completed</label>
-  <input
-    type="number"
-    id="reps"
-    placeholder="e.g. 5"
-    inputmode="numeric"
-    min="1"
-    max="100"
-    step="1"
-    autocomplete="off"
-  />
-</div>
+    .tool-header {
+      margin-bottom: 28px;
+    }
 
-<div
-  id="input-error"
-  role="alert"
-  aria-live="assertive"
-  style="display:none; margin:12px 0 0; color:#ff9b82; font-size:0.9rem;"
-></div>
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
 
-<button class="btn-primary" id="calc-btn">
-  Calculate 1RM
-</button>
+    .tool-header h1 {
+      margin: 0 0 16px;
+      font-size: clamp(1.8rem, 4vw, 2.55rem);
+      line-height: 1.12;
+    }
 
-<div
-  class="result-box"
-  id="result-box"
-  role="status"
-  aria-live="polite"
->
-  <div class="big-number" id="result-1rm">–</div>
+    .intro {
+      max-width: 760px;
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 1.02rem;
+      line-height: 1.7;
+    }
 
-  <div class="label" id="result-label">
-    Estimated One-Rep Max
-  </div>
+    .quick-answer {
+      background: var(--surface);
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+      padding: 16px 18px;
+      margin: 0 0 24px;
+    }
 
-  <table class="result-table" id="result-table">
-    <thead>
-      <tr>
-        <th>% of 1RM</th>
-        <th>Weight</th>
-      </tr>
-    </thead>
-    <tbody id="result-table-body"></tbody>
-  </table>
+    .quick-answer p {
+      margin: 0;
+      color: #c7cbd2;
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
 
-  <div class="result-actions">
-    <a
-      class="btn-primary"
-      href="/tools/strength/1rm-percentage-calculator/"
-    >
-      Calculate 1RM Percentages
-    </a>
+    .quick-answer strong {
+      color: var(--accent);
+    }
 
-    <a
-      class="btn-primary"
-      href="/tools/equipment/plate-calculator/"
-    >
-      Load the Bar
-    </a>
-  </div>
+    .calculator-card {
+      padding: 22px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.14);
+    }
 
-  <p
-    style="margin:12px 0 0; font-size:0.85rem; color:var(--text-muted);"
-  >
-    Now that you know your estimated 1RM, use our
-    <a href="/tools/equipment/plate-calculator/">
-      Barbell Plate Calculator
-    </a>
-    to see which plates to load for your next set.
-  </p>
-</div>
+    .calculator-card h2 {
+      margin: 0 0 20px;
+      font-size: 1.3rem;
+    }
 
-  </section>  <article class="article-section">
-    <h2>The Science Behind One-Rep Max Prediction</h2><p>
-  Your one-rep max (1RM) is the heaviest weight you can successfully
-  complete for one repetition of a specific exercise using a defined
-  technique and range of motion. Testing a true 1RM can be demanding,
-  so many lifters use a submaximal set to estimate it instead.
-</p>
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
 
-<p>
-  This calculator uses four established repetition-based prediction
-  equations: Epley, Brzycki, Lander, and Lombardi. These equations
-  produce estimates rather than direct measurements, and different
-  formulas can give different results for the same set.
-</p>
+    .calculator-card .field {
+      min-width: 0;
+    }
 
-  </article>  <article class="article-section">
-    <h2>How to Use This 1RM Calculator</h2><p>
-  Enter the weight you lifted and the number of completed repetitions.
-  Choose pounds (lb) or kilograms (kg), select a formula, and calculate
-  your estimated one-rep max.
-</p>
+    .calculator-card .field.full {
+      grid-column: 1 / -1;
+    }
 
-<p>
-  For a useful starting estimate, use a clean set performed with
-  consistent technique. Research on repetition-based prediction shows
-  that accuracy can vary with the number of repetitions, exercise,
-  population, and prediction equation, so the result should not be
-  treated as a guaranteed maximum.
-</p>
+    .calculator-card label,
+    .calculator-card .field-label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
 
-<p>
-  After calculating your 1RM, use our
-  <a href="/tools/strength/1rm-percentage-calculator/">
-    1RM Percentage Calculator
-  </a>
-  to convert it into training loads, or use the
-  <a href="/tools/strength/rep-max-calculator/">
-    Rep Max Calculator
-  </a>
-  to estimate a different target repetition weight.
-</p>
+    .calculator-card input,
+    .calculator-card select {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font: inherit;
+      font-size: 16px;
+    }
 
-  </article>  <article class="article-section">
-    <h2>1RM Percentage Chart &amp; Training Zones</h2><p>
-  A 1RM percentage chart helps translate your estimated maximum into
-  training loads. Strength programs commonly use percentages of 1RM to
-  describe training intensity, but the number of repetitions a person
-  can perform at a given percentage varies between exercises and
-  individuals.
-</p>
+    .calculator-card input:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
 
-<ul>
-  <li>
-    <strong>90%–100%:</strong>
-    Very heavy loading commonly associated with low-repetition
-    strength work and maximal-strength practice.
-  </li>
-  <li>
-    <strong>80%–85%:</strong>
-    Moderate-to-heavy loading commonly used for strength-focused and
-    mixed strength/hypertrophy training.
-  </li>
-  <li>
-    <strong>70%–75%:</strong>
-    Moderate loading often used for higher-volume strength and
-    hypertrophy work.
-  </li>
-  <li>
-    <strong>60%–65%:</strong>
-    Lighter loading that can be useful for higher-repetition work,
-    technique practice, warm-ups, or other program-specific purposes.
-  </li>
-</ul>
+    .calculator-card input:focus,
+    .calculator-card select:focus,
+    .calculator-card button:focus-visible,
+    .content-section a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
 
-<p>
-  These are general reference ranges, not fixed rules. Actual training
-  loads should reflect the exercise, program, training experience,
-  technique, fatigue, and recovery.
-</p>
+    .input-with-unit {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
 
-<p>
-  The NSCA describes percentage-of-1RM loading as one method for
-  prescribing resistance, while also noting that repetition capacity
-  at a given percentage can vary between exercises and individuals.
-</p>
+    .input-with-unit input {
+      flex: 1;
+      min-width: 0;
+    }
 
-  </article>  <article class="article-section">
-    <h2>The 4 Core 1RM Formulas Explained</h2><p>
-  Each equation models the relationship between a submaximal weight and
-  the number of repetitions completed. Because the mathematical models
-  differ, the estimated 1RM can change depending on which formula you
-  select.
-</p>
+    .input-with-unit span {
+      flex: 0 0 auto;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
 
-<h3>1. Epley Formula</h3>
+    .calculator-card .unit-toggle {
+      display: flex;
+      flex-wrap: wrap;
+      width: 100%;
+      gap: 4px;
+      margin-bottom: 8px;
+      padding: 3px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+    }
 
-<p>
-  <code>1RM = Weight × (1 + Reps / 30)</code>
-</p>
+    .calculator-card .unit-btn {
+      flex: 1 1 100px;
+      min-height: 44px;
+      min-width: 58px;
+      padding: 7px 10px;
+      border: 0;
+      border-radius: 7px;
+      color: var(--text-muted);
+      background: transparent;
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
 
-<p>
-  The Epley equation is a commonly used repetition-based prediction
-  model and is frequently included in comparisons of 1RM equations.
-</p>
+    .calculator-card .unit-btn.active {
+      color: var(--text);
+      background: var(--surface);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+    }
 
-<h3>2. Brzycki Formula</h3>
+    .field-help {
+      margin: 7px 0 0;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      line-height: 1.5;
+    }
 
-<p>
-  <code>1RM = Weight × 36 / (37 − Reps)</code>
-</p>
+    .message {
+      margin-top: 14px;
+      padding: 13px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
 
-<p>
-  The Brzycki equation is another widely used prediction model. Its
-  denominator reaches zero at 37 repetitions, so this calculator blocks
-  the formula at 37 reps and above.
-</p>
+    .message.error {
+      color: #ffd2c7;
+      border: 1px solid #b94a48;
+      background: rgba(185, 74, 72, 0.12);
+    }
 
-<h3>3. Lander Formula</h3>
+    .message.warning {
+      color: #ffe9b8;
+      border: 1px solid #b8860b;
+      background: rgba(184, 134, 11, 0.12);
+    }
 
-<p>
-  <code>1RM = (100 × Weight) / (101.3 − 2.67123 × Reps)</code>
-</p>
+    .message[hidden] {
+      display: none !important;
+    }
 
-<p>
-  The Lander equation uses a denominator that decreases as repetitions
-  increase. This calculator blocks inputs once that denominator is no
-  longer positive, preventing invalid or non-physical results.
-</p>
+    .calc-btn {
+      width: 100%;
+      min-height: 48px;
+      margin-top: 18px;
+      padding: 12px 16px;
+      color: #0f1115;
+      background: var(--accent);
+      border: 0;
+      border-radius: 10px;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
 
-<h3>4. Lombardi Formula</h3>
+    .calc-btn:hover {
+      background: var(--accent-hover);
+    }
 
-<p>
-  <code>1RM = Weight × Reps^0.10</code>
-</p>
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
 
-<p>
-  Lombardi uses a non-linear power relationship between repetitions and
-  estimated maximum strength. Research has evaluated Lombardi alongside
-  other repetition-based equations in specific populations, but no
-  single equation should be assumed to be universally most accurate.
-</p>
+    .results {
+      margin-top: 22px;
+    }
 
-  </article>  <article class="article-section">
-    <h2>Why Can 1RM Estimates Differ Between Exercises?</h2><p>
-  A prediction equation does not know your exercise technique, range of
-  motion, training history, fatigue profile, or individual strength
-  curve. The same person can therefore receive different-quality
-  estimates for different lifts.
-</p>
+    .results[hidden] {
+      display: none !important;
+    }
 
-<p>
-  Research on bench press has found useful prediction from
-  submaximal repetition performance, while also showing that prediction
-  behavior can change as repetitions increase. One study of 220 men
-  found stronger prediction performance when sets were at or below
-  10 repetitions and recommended caution when using higher-repetition
-  sets to estimate 1RM.
-</p>
+    .result-primary {
+      padding: 22px;
+      text-align: center;
+      background: var(--surface-2);
+      border: 1px solid var(--accent);
+      border-radius: 14px;
+    }
 
-<p>
-  Research also shows that prediction accuracy can differ between
-  exercises and testing methods. Therefore, use your estimated 1RM as
-  a planning reference rather than assuming it is the exact weight you
-  can lift on a particular day.
-</p>
+    .result-label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
 
-  </article>  <article class="article-section">
-    <h2>Should the Barbell Weight Be Included?</h2><p>
-  Yes. If you are calculating a barbell lift, enter the total load you
-  actually lifted, including the bar and all plates.
-</p>
+    .result-primary strong {
+      display: block;
+      font-size: clamp(2rem, 7vw, 3rem);
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
 
-<p>
-  A 45 lb (20 kg) Olympic-style bar is common in many gyms, but barbell
-  weights vary by bar type, manufacturer, and training environment.
-  Check the actual bar weight rather than assuming every bar has the
-  same unloaded weight.
-</p>
+    .result-unit,
+    .result-secondary {
+      display: block;
+      margin-top: 6px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
 
-  </article>  <article class="article-section">
-    <h2>When Should You Use an Estimated 1RM?</h2><p>
-  An estimated 1RM is useful when you want a practical strength reference
-  without performing a true maximal single. It can help with
-  percentage-based programming, tracking changes in strength, and
-  choosing starting loads.
-</p>
+    .results h3 {
+      margin: 26px 0 8px;
+      font-size: 1.05rem;
+    }
 
-<p>
-  A direct 1RM test is a different measurement: it tests the maximum
-  load you can successfully complete under the test conditions. It
-  requires appropriate preparation, technique, equipment, and judgment,
-  particularly when heavy free-weight lifts are involved.
-</p>
+    .result-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
 
-<p>
-  If you prefer to work from a conservative training max, use our
-  <a href="/tools/training/training-max-calculator/">
-    Training Max Calculator
-  </a>
-  after estimating your 1RM.
-</p>
+    .result-actions a {
+      display: inline-flex;
+      flex: 1 1 180px;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-align: center;
+      text-decoration: none;
+    }
 
-  </article>  <article class="article-section">
-    <h2>Sources &amp; References</h2><p>
-  The equations and concepts discussed on this page come from established
-  resistance-training and 1RM-prediction research. The cited studies
-  evaluate prediction equations in specific populations and exercises,
-  so their results should not be interpreted as proof that one formula
-  is universally best for every lifter.
-</p>
+    .result-actions .btn-primary {
+      color: #0f1115;
+      background: var(--accent);
+    }
 
-<ul>
-  <li>
-    Mayhew JL, Prinster JL, Ware JS, Zimmer DL, Arabas JR, Bemben MG.
-    <a
-      href="https://pubmed.ncbi.nlm.nih.gov/7500624/"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      Muscular endurance repetitions to predict bench press strength in
-      men of different training levels
-    </a>.
-    <em>Journal of Sports Medicine and Physical Fitness</em>. 1995.
-  </li>
+    .result-actions .btn-secondary {
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
 
-  <li>
-    LeSuer DA, McCormick JH, Mayhew JL, Wasserstein RL, Arnold MD.
-    <a
-      href="https://pubmed.ncbi.nlm.nih.gov/16937972/"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      Prediction of one repetition maximum strength from multiple
-      repetition maximum testing and anthropometry
-    </a>.
-  </li>
+    .calculator-note {
+      margin: 16px 0 0;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      line-height: 1.6;
+    }
 
-  <li>
-    <a
-      href="https://pubmed.ncbi.nlm.nih.gov/28485383/"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      Validity of one-repetition maximum predictive equations
-    </a>
-    provides additional cross-validation evidence for established
-    prediction equations, including Lombardi, in a specific population
-    and exercise.
-  </li>
+    .content-section {
+      margin-top: 42px;
+    }
 
-  <li>
-    National Strength and Conditioning Association.
-    <a
-      href="https://www.nsca.com/education/articles/kinetic-select/intensity-or-resistance/"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      Intensity or Resistance
-    </a>.
-    Overview of RM targets and percentage-of-1RM loading.
-  </li>
+    .content-section h2 {
+      margin: 0 0 14px;
+      font-size: 1.45rem;
+      line-height: 1.25;
+    }
 
-  <li>
-    Stone MH, Hornsby G, Reed J, Stone M, Duca M, Mizuguchi S, Pierce K.
-    <a
-      href="https://www.nsca.com/education/articles/nsca-coach/using-intensity-based-on-sets-and-repetitions-over-50-years-of-experience-a-brief-overview-of-load-setting-and-programming-strategy/"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      Using Intensity Based on Sets and Repetitions
-    </a>.
-    <em>NSCA Coach</em>. 2025.
-  </li>
-</ul>
+    .content-section h3 {
+      margin: 24px 0 10px;
+      font-size: 1.1rem;
+      line-height: 1.35;
+    }
 
-<p>
-  RepMaths does not claim that any one formula is universally the most
-  accurate. Comparing multiple estimates can provide useful context,
-  especially when the input set is outside the range where a particular
-  equation has been studied.
-</p>
+    .content-section p,
+    .content-section li {
+      color: var(--text);
+      line-height: 1.72;
+    }
 
-  </article>  <article class="article-section">
-    <h2>Frequently Asked Questions</h2><div class="faq-item">
-  <h3>What is a 1RM calculator?</h3>
-  <p>
-    A 1RM calculator estimates the maximum weight you could lift for one
-    repetition from a lighter weight and completed repetition count. It
-    uses a mathematical prediction equation rather than directly testing
-    your maximum.
-  </p>
-</div>
+    .content-section p {
+      margin: 0 0 15px;
+    }
 
-<div class="faq-item">
-  <h3>Which 1RM formula is the most accurate?</h3>
-  <p>
-    No formula is guaranteed to be the most accurate for every lifter,
-    exercise, or rep range. Epley, Brzycki, Lander, and Lombardi can
-    produce different estimates, so it is useful to treat the result as
-    an estimate rather than a guaranteed maximum.
-  </p>
-</div>
+    .content-section ol,
+    .content-section ul {
+      padding-left: 22px;
+    }
 
-<div class="faq-item">
-  <h3>Can I calculate my 1RM using more than 10 reps?</h3>
-  <p>
-    Yes, but prediction uncertainty can increase as the number of
-    repetitions rises, and different equations may diverge more.
-    Research on bench press has found useful prediction from
-    submaximal sets while supporting caution with higher-repetition
-    inputs.
-  </p>
-</div>
+    .content-section a {
+      color: var(--accent);
+      font-weight: 650;
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+    }
 
-<div class="faq-item">
-  <h3>Why can my 1RM estimate differ between bench press and squat?</h3>
-  <p>
-    1RM prediction accuracy can vary by exercise because different lifts
-    involve different movement patterns, muscle groups, technique
-    demands, and fatigue characteristics. A formula that gives a useful
-    estimate for one lift is not automatically equally accurate for
-    another.
-  </p>
-</div>
+    .content-section code {
+      display: inline-block;
+      padding: 2px 5px;
+      border-radius: 4px;
+      background: var(--surface-2);
+      font-size: 0.86em;
+      color: var(--accent);
+    }
 
-<div class="faq-item">
-  <h3>Should I include the barbell weight in my 1RM calculation?</h3>
-  <p>
-    Yes. Enter the total load you lifted, including the bar and plates.
-    Because barbell weights vary, use the actual weight of the bar you
-    trained with rather than assuming a universal bar weight.
-  </p>
-</div>
+    .formula-box {
+      margin: 18px 0;
+      padding: 16px;
+      background: var(--surface-2);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      line-height: 1.7;
+    }
 
-<div class="faq-item">
-  <h3>What is a 1RM percentage chart used for?</h3>
-  <p>
-    A 1RM percentage chart converts an estimated maximum into training
-    loads. Coaches and lifters commonly use percentages of 1RM to
-    describe training intensity, but the exact repetitions possible at
-    a percentage vary by person, exercise, and program.
-  </p>
-</div>
+    .comparison-table-wrap {
+      margin: 16px 0 22px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
 
-<div class="faq-item">
-  <h3>Does this formula work the same for men and women?</h3>
-  <p>
-    These general prediction equations can be used with both men and
-    women. However, prediction accuracy can vary with the exercise,
-    population, training experience, repetition range, and testing
-    conditions.
-  </p>
-</div>
+    .dynamic-chart-table {
+      width: 100%;
+      min-width: 0;
+      border-collapse: collapse;
+    }
 
-<div class="faq-item">
-  <h3>Is estimating a 1RM better than testing a true 1-rep max?</h3>
-  <p>
-    An estimate can be a practical alternative when you do not want to
-    perform a true maximal single. A direct 1RM test measures actual
-    performance under the test conditions, but it involves heavier
-    loading and should be approached with appropriate technique,
-    preparation, equipment, and safety considerations.
-  </p>
-</div>
+    .content-section table {
+      width: 100%;
+      min-width: 560px;
+      border-collapse: collapse;
+    }
 
-  </article>  <RelatedTools currentToolId="1rm-calculator" />  <script>
-    let unit = "lb";
-    let formula = "epley";
+    .calculator-card :global(caption),
+    .content-section :global(caption) {
+      margin-bottom: 8px;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      text-align: left;
+    }
 
-    const unitLb = document.getElementById("unit-lb");
-    const unitKg = document.getElementById("unit-kg");
+    /* Dynamic table rows are created by JavaScript and need global cell selectors. */
+    .calculator-card :global(th),
+    .calculator-card :global(td),
+    .content-section :global(th),
+    .content-section :global(td) {
+      padding: 12px;
+      border: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+      line-height: 1.5;
+    }
 
-    const formEpley = document.getElementById("formula-epley");
-    const formBrzycki = document.getElementById("formula-brzycki");
-    const formLander = document.getElementById("formula-lander");
-    const formLombardi = document.getElementById("formula-lombardi");
+    .calculator-card :global(th),
+    .content-section :global(th) {
+      background: var(--surface-2);
+      font-size: 0.88rem;
+    }
 
-    const weightInput =
-      document.getElementById("weight") as HTMLInputElement | null;
+    .calculator-card :global(td),
+    .content-section :global(td) {
+      font-size: 0.88rem;
+      font-variant-numeric: tabular-nums;
+    }
 
-    const repsInput =
-      document.getElementById("reps") as HTMLInputElement | null;
+    .faq-list {
+      display: grid;
+      gap: 10px;
+    }
 
-    const calcBtn = document.getElementById("calc-btn");
-    const result1rm = document.getElementById("result-1rm");
+    .faq-list details {
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .faq-list summary {
+      cursor: pointer;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .faq-list p {
+      margin: 10px 0 0;
+      color: var(--text-muted);
+    }
+
+    .sources li {
+      margin-bottom: 10px;
+    }
+
+    .content-section p,
+    .content-section li {
+      overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 680px) {
+      .calculator-card {
+        padding: 17px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 460px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .calculator-card .field.full {
+        grid-column: auto;
+      }
+
+      .result-primary {
+        padding: 19px 12px;
+      }
+
+      .result-actions a {
+        flex: 1 1 100%;
+      }
+    }
+  </style>
+
+  <script>
+    type Unit = "lb" | "kg";
+    type Formula = "epley" | "brzycki" | "lander" | "lombardi";
+
+    const LB_PER_KG = 2.2046226218;
+    const FORMULA_NAMES: Formula[] = ["epley", "brzycki", "lander", "lombardi"];
+    const PERCENTAGES = [95, 90, 85, 80, 75, 70, 65, 60];
+
+    const MAX_INPUT_KG = 1000;
+    const MAX_INPUT_LB = Math.floor(MAX_INPUT_KG * LB_PER_KG * 100) / 100;
+
+    const MIN_REPS = 1;
+    const MAX_REPS = 30;
+    const HIGH_REP_WARNING_THRESHOLD = 10;
+
+    let unit: Unit = "lb";
+    let formula: Formula = "epley";
+
+    const form = document.getElementById("orm-form") as HTMLFormElement | null;
+    const unitLbBtn = document.getElementById("unit-lb");
+    const unitKgBtn = document.getElementById("unit-kg");
+
+    const formulaButtons: Record<Formula, HTMLElement | null> = {
+      epley: document.querySelector<HTMLElement>('[data-formula="epley"]'),
+      brzycki: document.querySelector<HTMLElement>('[data-formula="brzycki"]'),
+      lander: document.querySelector<HTMLElement>('[data-formula="lander"]'),
+      lombardi: document.querySelector<HTMLElement>('[data-formula="lombardi"]'),
+    };
+
+    const weightEl = document.getElementById("weight") as HTMLInputElement | null;
+    const repsEl = document.getElementById("reps") as HTMLInputElement | null;
+    const bodyweightEl = document.getElementById("bodyweight") as HTMLInputElement | null;
+    const roundSelect = document.getElementById("round-to") as HTMLSelectElement | null;
+
+    const calculator = document.getElementById("calculator");
+    const unitTexts = calculator?.querySelectorAll<HTMLElement>(".unit-text") ?? [];
+
+    const errorEl = document.getElementById("error");
+    const resultsEl = document.getElementById("results");
+    const resultMain = document.getElementById("result-main");
     const resultLabel = document.getElementById("result-label");
-    const resultTableBody =
-      document.getElementById("result-table-body");
+    const resultUnit = document.getElementById("result-unit");
+    const resultSummary = document.getElementById("result-summary");
+    const resultAverage = document.getElementById("result-average");
+    const resultRatio = document.getElementById("result-ratio");
+    const highRepWarning = document.getElementById("high-rep-warning");
+    const resultTableBody = document.getElementById("result-table-body");
+    const formulaTableBody = document.getElementById("formula-table-body");
+    const announcement = document.getElementById("announcement");
 
-    const resultBox =
-      document.getElementById("result-box");
+    const weightInputs: Array<HTMLInputElement | null> = [weightEl, bodyweightEl];
+    const weightInputSet = new Set(
+      weightInputs.filter(Boolean) as HTMLInputElement[]
+    );
 
-    const inputError =
-      document.getElementById("input-error");
+    const preservedWeightKg = new Map<HTMLInputElement, number | null>();
+    const lastRenderedValue = new Map<HTMLInputElement, string>();
 
-    if (unitLb) {
-      unitLb.addEventListener("click", () => setUnit("lb"));
+    const hasScientificNotation = (input: HTMLInputElement | null): boolean =>
+      !!input && input.value.trim().toLowerCase().includes("e");
+
+    function maxInputForUnit(): number {
+      return unit === "kg" ? MAX_INPUT_KG : MAX_INPUT_LB;
     }
 
-    if (unitKg) {
-      unitKg.addEventListener("click", () => setUnit("kg"));
+    function displayMain(value: number): string {
+      return String(Math.round(value * 10) / 10);
     }
 
-    if (formEpley) {
-      formEpley.addEventListener(
-        "click",
-        () => setFormula("epley")
-      );
+    function displayChart(value: number): string {
+      return String(Number(value.toFixed(2)));
     }
 
-    if (formBrzycki) {
-      formBrzycki.addEventListener(
-        "click",
-        () => setFormula("brzycki")
-      );
+    function formatConvertedWeight(value: number): string {
+      if (!Number.isFinite(value) || value < 0) return "";
+      return String(Number(value.toFixed(2)));
     }
 
-    if (formLander) {
-      formLander.addEventListener(
-        "click",
-        () => setFormula("lander")
-      );
+    function roundingStep(): number {
+      const choice = roundSelect?.value ?? "exact";
+      if (choice === "exact") return 0;
+      if (unit === "kg") return choice === "small" ? 1.25 : 2.5;
+      return choice === "small" ? 2.5 : 5;
     }
 
-    if (formLombardi) {
-      formLombardi.addEventListener(
-        "click",
-        () => setFormula("lombardi")
-      );
-    }
-
-    function setUnit(newUnit: string) {
-      if (newUnit === unit) return;
-
-      if (weightInput) {
-        const currentVal =
-          Number(weightInput.value);
-
-        if (
-          Number.isFinite(currentVal) &&
-          currentVal > 0
-        ) {
-          weightInput.value =
-            newUnit === "kg"
-              ? (currentVal / 2.20462).toFixed(1)
-              : (currentVal * 2.20462).toFixed(1);
-        }
-      }
-
-      unit = newUnit;
-
-      if (unitLb) {
-        unitLb.classList.toggle(
-          "active",
-          unit === "lb"
-        );
-
-        unitLb.setAttribute(
-          "aria-pressed",
-          String(unit === "lb")
-        );
-      }
-
-      if (unitKg) {
-        unitKg.classList.toggle(
-          "active",
-          unit === "kg"
-        );
-
-        unitKg.setAttribute(
-          "aria-pressed",
-          String(unit === "kg")
-        );
-      }
-
-      clearError();
-    }
-
-    function setFormula(f: string) {
-      formula = f;
-
-      const map: Record<
-        string,
-        HTMLElement | null
-      > = {
-        epley: formEpley,
-        brzycki: formBrzycki,
-        lander: formLander,
-        lombardi: formLombardi
-      };
-
-      for (const key in map) {
-        const el = map[key];
-
-        if (el) {
-          el.classList.toggle(
-            "active",
-            f === key
-          );
-
-          el.setAttribute(
-            "aria-pressed",
-            String(f === key)
-          );
-        }
-      }
-
-      clearError();
-    }
-
-    function formulaLabel(f: string) {
-      if (f === "epley") return "Epley";
-      if (f === "brzycki") return "Brzycki";
-      if (f === "lander") return "Lander";
-      return "Lombardi";
-    }
-
-    function clearError() {
-      if (inputError) {
-        inputError.textContent = "";
-        inputError.style.display = "none";
-      }
+    function hideResults() {
+      resultsEl?.setAttribute("hidden", "");
+      if (announcement) announcement.textContent = "";
     }
 
     function showError(message: string) {
-      if (inputError) {
-        inputError.textContent = message;
-        inputError.style.display = "block";
+      if (errorEl) {
+        errorEl.textContent = message;
+        errorEl.removeAttribute("hidden");
+      }
+      hideResults();
+    }
+
+    function clearError() {
+      errorEl?.setAttribute("hidden", "");
+      if (errorEl) errorEl.textContent = "";
+    }
+
+    function syncPreservedWeight(input: HTMLInputElement | null) {
+      if (!input) return;
+
+      const raw = input.value.trim();
+
+      if (
+        input.validity.badInput ||
+        raw === "" ||
+        raw.toLowerCase().includes("e")
+      ) {
+        preservedWeightKg.set(input, null);
+        lastRenderedValue.set(input, input.value);
+        return;
       }
 
-      if (resultBox) {
-        resultBox.classList.remove("show");
+      const value = Number(raw);
+
+      if (!Number.isFinite(value)) {
+        preservedWeightKg.set(input, null);
+        lastRenderedValue.set(input, input.value);
+        return;
       }
 
-      if (result1rm) {
-        result1rm.textContent = "–";
+      preservedWeightKg.set(
+        input,
+        unit === "kg" ? value : value / LB_PER_KG
+      );
+
+      lastRenderedValue.set(input, input.value);
+    }
+
+    function getWeightInDisplayUnit(input: HTMLInputElement | null): number | null {
+      if (!input) return null;
+
+      const kg = preservedWeightKg.get(input);
+      if (kg === null || kg === undefined) return null;
+
+      return unit === "kg" ? kg : kg * LB_PER_KG;
+    }
+
+    function validateWeightField(
+      input: HTMLInputElement | null,
+      label: string,
+      required: boolean
+    ): { ok: true; value: number | null } | { ok: false; error: string } {
+      if (!input) {
+        return required
+          ? { ok: false, error: `Please enter your ${label}.` }
+          : { ok: true, value: null };
       }
+
+      const raw = input.value.trim();
+
+      if (raw === "") {
+        return required
+          ? { ok: false, error: `Please enter your ${label}.` }
+          : { ok: true, value: null };
+      }
+
+      if (input.validity.badInput) {
+        return { ok: false, error: `Please enter a valid ${label}.` };
+      }
+
+      if (lastRenderedValue.get(input) !== input.value) {
+        syncPreservedWeight(input);
+      }
+
+      const kg = preservedWeightKg.get(input);
+
+      if (kg === null || kg === undefined) {
+        return { ok: false, error: `Please enter a valid ${label}.` };
+      }
+
+      if (kg <= 0 || kg > MAX_INPUT_KG) {
+        const limitInUnit = maxInputForUnit();
+        const canonicalNote = unit === "lb" ? ` (${MAX_INPUT_KG} kg)` : "";
+        return {
+          ok: false,
+          error: `Please enter a ${label} greater than 0 and no more than ${limitInUnit} ${unit}${canonicalNote}.`,
+        };
+      }
+
+      const value = getWeightInDisplayUnit(input);
+
+      if (value === null || !Number.isFinite(value)) {
+        return { ok: false, error: `Please enter a valid ${label}.` };
+      }
+
+      return { ok: true, value };
+    }
+
+    function validateRepsField(
+      input: HTMLInputElement | null
+    ): { ok: true; value: number } | { ok: false; error: string } {
+      if (!input) {
+        return { ok: false, error: "Please enter your rep count." };
+      }
+
+      if (input.validity.badInput) {
+        return { ok: false, error: "Please enter a valid rep count." };
+      }
+
+      const raw = input.value.trim();
+
+      if (raw === "") {
+        return { ok: false, error: "Please enter your rep count." };
+      }
+
+      if (raw.toLowerCase().includes("e")) {
+        return { ok: false, error: "Please enter a rep count without scientific notation." };
+      }
+
+      const value = Number(raw);
+
+      if (!Number.isFinite(value) || !Number.isInteger(value)) {
+        return { ok: false, error: "Please enter a positive whole-number rep count." };
+      }
+
+      if (value < MIN_REPS || value > MAX_REPS) {
+        return {
+          ok: false,
+          error: `Please enter a rep count between ${MIN_REPS} and ${MAX_REPS}. Lower-repetition sets are generally more useful for 1RM prediction.`,
+        };
+      }
+
+      return { ok: true, value };
+    }
+
+    function formulaSupportsReps(name: Formula, reps: number): boolean {
+      if (!Number.isInteger(reps) || reps < 1) return false;
+      if (name === "brzycki") return 37 - reps > 0;
+      if (name === "lander") return 101.3 - 2.67123 * reps > 0;
+      return true;
+    }
+
+    function calculateFormula(name: Formula, weight: number, reps: number): number {
+      if (reps === 1) return weight;
+      if (name === "epley") return weight * (1 + reps / 30);
+      if (name === "brzycki") return weight * 36 / (37 - reps);
+      if (name === "lander") return 100 * weight / (101.3 - 2.67123 * reps);
+      return weight * Math.pow(reps, 0.1);
+    }
+
+    function formulaLabel(name: Formula): string {
+      if (name === "epley") return "Epley";
+      if (name === "brzycki") return "Brzycki";
+      if (name === "lander") return "Lander";
+      return "Lombardi";
+    }
+
+    function renderPercentageRows(oneRM: number): string {
+      const step = roundingStep();
+      return PERCENTAGES.map((percent) => {
+        const raw = oneRM * (percent / 100);
+        const rounded = step === 0
+          ? Math.round(raw * 10) / 10
+          : Math.round(raw / step) * step;
+        return `<tr><td>${percent}%</td><td>${displayChart(rounded)} ${unit}</td></tr>`;
+      }).join("");
+    }
+
+    function renderFormulaRows(weight: number, reps: number, selected: Formula): string {
+      const rows = FORMULA_NAMES.filter((name) => formulaSupportsReps(name, reps))
+        .map((name) => {
+          const value = calculateFormula(name, weight, reps);
+          const marker = name === selected ? " <strong>(selected)</strong>" : "";
+          return `<tr><td>${formulaLabel(name)}${marker}</td><td>${displayMain(value)} ${unit}</td></tr>`;
+        });
+
+      const validValues = FORMULA_NAMES
+        .filter((name) => formulaSupportsReps(name, reps))
+        .map((name) => calculateFormula(name, weight, reps));
+
+      if (validValues.length > 0) {
+        const avg = validValues.reduce((a, b) => a + b, 0) / validValues.length;
+        rows.push(`<tr><td><strong>Arithmetic average (${validValues.length} formulas)</strong></td><td><strong>${displayMain(avg)} ${unit}</strong></td></tr>`);
+      }
+
+      return rows.join("");
+    }
+
+    function setUnit(next: Unit) {
+      if (next === unit) return;
+
+      const hadResults = !!resultsEl && !resultsEl.hasAttribute("hidden");
+
+      weightInputs.forEach((input) => {
+        if (!input) return;
+        if (lastRenderedValue.get(input) !== input.value) {
+          syncPreservedWeight(input);
+        }
+      });
+
+      weightInputs.forEach((input) => {
+        if (!input) return;
+
+        const kg = preservedWeightKg.get(input);
+
+        if (kg === null || kg === undefined) return;
+
+        if (kg <= 0) {
+          lastRenderedValue.set(input, input.value);
+          return;
+        }
+
+        const converted = next === "kg" ? kg : kg * LB_PER_KG;
+        input.value = formatConvertedWeight(converted);
+        lastRenderedValue.set(input, input.value);
+      });
+
+      unit = next;
+
+      unitLbBtn?.classList.toggle("active", unit === "lb");
+      unitKgBtn?.classList.toggle("active", unit === "kg");
+      unitLbBtn?.setAttribute("aria-pressed", String(unit === "lb"));
+      unitKgBtn?.setAttribute("aria-pressed", String(unit === "kg"));
+
+      unitTexts.forEach((element) => {
+        element.textContent = unit;
+      });
+
+      clearError();
+      hideResults();
+
+      for (const input of weightInputs) {
+        if (!input || input.value.trim() === "") continue;
+
+        const isWeight = input === weightEl;
+        const label = isWeight ? "weight" : "bodyweight";
+
+        const result = validateWeightField(input, label, isWeight);
+        if (!result.ok) {
+          showError(result.error);
+          return;
+        }
+      }
+
+      if (hadResults) calculate();
+    }
+
+    function setFormula(next: Formula) {
+      if (next === formula) return;
+
+      formula = next;
+
+      FORMULA_NAMES.forEach((key) => {
+        const btn = formulaButtons[key];
+        if (!btn) return;
+
+        const active = key === formula;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-pressed", String(active));
+      });
+
+      clearError();
+
+      const hadResults = !!resultsEl && !resultsEl.hasAttribute("hidden");
+      if (hadResults) {
+        calculate();
+      } else {
+        hideResults();
+      }
+    }
+
+    function calculate() {
+      clearError();
+
+      const activeInputs = [weightEl, repsEl, bodyweightEl];
+
+      if (activeInputs.some(hasScientificNotation)) {
+        showError("Please enter numbers without scientific notation (for example, enter 100 instead of 1e2).");
+        return;
+      }
+
+      if (activeInputs.some((input) => input?.validity.badInput)) {
+        showError("Please enter valid numbers in all fields.");
+        return;
+      }
+
+      const weightResult = validateWeightField(weightEl, "weight", true);
+      if (!weightResult.ok) {
+        showError(weightResult.error);
+        return;
+      }
+
+      const repsResult = validateRepsField(repsEl);
+      if (!repsResult.ok) {
+        showError(repsResult.error);
+        return;
+      }
+
+      const bodyweightResult = validateWeightField(bodyweightEl, "bodyweight", false);
+      if (!bodyweightResult.ok) {
+        showError(bodyweightResult.error);
+        return;
+      }
+
+      const weight = weightResult.value as number;
+      const reps = repsResult.value;
+      const bodyweight = bodyweightResult.value;
+
+      if (!formulaSupportsReps(formula, reps)) {
+        if (formula === "brzycki") {
+          showError(
+            "The Brzycki formula cannot calculate this rep count. Please try another formula."
+          );
+        } else if (formula === "lander") {
+          showError(
+            "The Lander formula cannot calculate this rep count. Please try Epley or Lombardi."
+          );
+        } else {
+          showError(
+            "Please enter a valid rep count for the selected formula."
+          );
+        }
+        return;
+      }
+
+      const selectedOneRM = calculateFormula(formula, weight, reps);
+      if (!Number.isFinite(selectedOneRM) || selectedOneRM <= 0) {
+        showError("Unable to calculate a valid estimate from these inputs.");
+        return;
+      }
+
+      const validFormulas = FORMULA_NAMES.filter((name) => formulaSupportsReps(name, reps));
+      const validValues = validFormulas.map((name) => calculateFormula(name, weight, reps));
+      const average = validValues.reduce((a, b) => a + b, 0) / validValues.length;
 
       if (resultLabel) {
-        resultLabel.textContent =
-          "Estimated One-Rep Max";
+        resultLabel.textContent = `Estimated One-Rep Max (${formulaLabel(formula)} formula)`;
+      }
+      if (resultMain) resultMain.textContent = displayMain(selectedOneRM);
+      if (resultUnit) resultUnit.textContent = unit;
+      if (resultSummary) {
+        resultSummary.textContent = `${displayMain(weight)} ${unit} × ${reps} reps using ${formulaLabel(formula)} formula.`;
+      }
+      if (resultAverage) {
+        resultAverage.textContent = validFormulas.length > 1
+          ? `Arithmetic average of ${validFormulas.length} formulas: ${displayMain(average)} ${unit} (informal reference)`
+          : "";
       }
 
-      if (resultTableBody) {
-        resultTableBody.innerHTML = "";
-      }
-    }
-
-    function calculateOneRM(
-      weight: number,
-      reps: number
-    ): number {
-      if (reps === 1) {
-        return weight;
-      }
-
-      if (formula === "epley") {
-        return weight * (1 + reps / 30);
-      }
-
-      if (formula === "brzycki") {
-        return (
-          weight * 36 / (37 - reps)
-        );
-      }
-
-      if (formula === "lander") {
-        return (
-          100 * weight
-        ) / (
-          101.3 - (2.67123 * reps)
-        );
-      }
-
-      return (
-        weight * Math.pow(reps, 0.10)
-      );
-    }
-
-    if (calcBtn) {
-      calcBtn.addEventListener(
-        "click",
-        () => {
-          clearError();
-
-          if (!weightInput || !repsInput) {
-            return;
-          }
-
-          const weight =
-            Number(weightInput.value);
-
-          const reps =
-            Number(repsInput.value);
-
-          if (
-            !Number.isFinite(weight) ||
-            weight <= 0
-          ) {
-            showError(
-              "Please enter a valid weight greater than zero."
-            );
-            return;
-          }
-
-          if (
-            !Number.isFinite(reps) ||
-            !Number.isInteger(reps) ||
-            reps < 1 ||
-            reps > 100
-          ) {
-            showError(
-              "Please enter a whole-number rep count from 1 to 100."
-            );
-            return;
-          }
-
-          if (
-            formula === "brzycki" &&
-            reps >= 37
-          ) {
-            showError(
-              "The Brzycki formula is not defined for 37 or more reps. Try Epley or Lombardi for this rep count."
-            );
-            return;
-          }
-
-          if (formula === "lander") {
-            const denominator =
-              101.3 -
-              (2.67123 * reps);
-
-            if (denominator <= 0) {
-              showError(
-                "The Lander formula is not valid at this rep count. Try Epley or Lombardi for this rep count."
-              );
-              return;
-            }
-          }
-
-          const oneRM =
-            calculateOneRM(
-              weight,
-              reps
-            );
-
-          if (
-            !Number.isFinite(oneRM) ||
-            oneRM <= 0
-          ) {
-            showError(
-              "Unable to calculate a valid 1RM from these inputs."
-            );
-            return;
-          }
-
-          const rounded =
-            Math.round(
-              oneRM * 10
-            ) / 10;
-
-          if (result1rm) {
-            result1rm.textContent =
-              `${rounded} ${unit}`;
-          }
-
-          if (resultLabel) {
-            resultLabel.textContent =
-              `Estimated One-Rep Max (${formulaLabel(formula)} formula)`;
-          }
-
-          const percentages =
-            [95, 90, 85, 80, 75, 70, 65, 60];
-
-          const rows =
-            percentages
-              .map((p) => {
-                const val =
-                  Math.round(
-                    rounded *
-                    (p / 100) *
-                    10
-                  ) / 10;
-
-                return `
-                  <tr>
-                    <td>${p}%</td>
-                    <td>${val} ${unit}</td>
-                  </tr>
-                `;
-              })
-              .join("");
-
-          if (resultTableBody) {
-            resultTableBody.innerHTML =
-              rows;
-          }
-
-          if (resultBox) {
-            resultBox.classList.add(
-              "show"
-            );
-          }
+      if (resultRatio) {
+        if (bodyweight && bodyweight > 0) {
+          const ratio = selectedOneRM / bodyweight;
+          resultRatio.textContent = `Strength ratio: ${ratio.toFixed(2)}× bodyweight (informal reference)`;
+        } else {
+          resultRatio.textContent = "";
         }
-      );
+      }
+
+      if (highRepWarning) {
+        if (reps > HIGH_REP_WARNING_THRESHOLD) {
+          highRepWarning.textContent =
+            "Estimates based on more than 10 repetitions may be less reliable and can vary more between formulas. Consider using a hard set of 3–5 reps taken close to technical failure.";
+          highRepWarning.removeAttribute("hidden");
+        } else {
+          highRepWarning.setAttribute("hidden", "");
+        }
+      }
+
+      if (resultTableBody) resultTableBody.innerHTML = renderPercentageRows(selectedOneRM);
+      if (formulaTableBody) formulaTableBody.innerHTML = renderFormulaRows(weight, reps, formula);
+
+      if (announcement) {
+        announcement.textContent = `${formulaLabel(formula)} formula estimate: ${displayMain(selectedOneRM)} ${unit}. Arithmetic average: ${displayMain(average)} ${unit}, a reference value not a validated accuracy improvement.`;
+      }
+
+      resultsEl?.removeAttribute("hidden");
     }
+
+    unitLbBtn?.addEventListener("click", () => setUnit("lb"));
+    unitKgBtn?.addEventListener("click", () => setUnit("kg"));
+
+    FORMULA_NAMES.forEach((key) => {
+      formulaButtons[key]?.addEventListener("click", () => setFormula(key));
+    });
+
+    roundSelect?.addEventListener("change", () => {
+      if (resultsEl && !resultsEl.hasAttribute("hidden")) calculate();
+    });
+
+    form?.addEventListener("submit", (event) => {
+      event.preventDefault();
+      calculate();
+    });
+
+    (weightInputs.filter(Boolean) as HTMLInputElement[]).forEach((input) => {
+      input.addEventListener("input", () => {
+        syncPreservedWeight(input);
+        clearError();
+        hideResults();
+      });
+    });
+
+    repsEl?.addEventListener("input", () => {
+      clearError();
+      hideResults();
+    });
+
+    weightInputs.forEach((input) => {
+      if (input) syncPreservedWeight(input);
+    });
+
+    unitTexts.forEach((element) => {
+      element.textContent = unit;
+    });
   </script>
 </Base>
