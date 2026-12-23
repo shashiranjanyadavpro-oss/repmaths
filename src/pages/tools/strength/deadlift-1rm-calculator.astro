@@ -1,599 +1,1165 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import RelatedTools from '../../../components/RelatedTools.astro';
+
+const breadcrumbs = [
+  { name: 'Home', href: '/' },
+  { name: 'Tools', href: '/tools/' },
+  { name: 'Strength', href: '/tools/strength/' },
+  { name: 'Deadlift 1RM Calculator' },
+];
+
+const faqs = [
+  {
+    question: 'How many reps are practical for estimating deadlift 1RM?',
+    answer:
+      'Lower-repetition sets, often around 2 to 5 clean reps taken close to failure, are a practical starting point because they require less extrapolation than high-repetition sets. However, no single rep range is guaranteed to produce the most accurate deadlift estimate. Reynolds et al. (2006) advised against using more than 10 repetitions with linear equations to estimate 1RM, although that study tested bench press and leg press rather than the deadlift.',
+  },
+  {
+    question: 'If I deadlift 315 lb for 5 reps, what is my estimated max?',
+    answer:
+      'The four formulas give different estimates for the same set: Epley about 367.5 lb, Brzycki about 354.4 lb, Lander about 358.2 lb and Lombardi about 370.0 lb. Their arithmetic average is about 362.5 lb. This is an informal reference, not a validated accuracy improvement.',
+  },
+  {
+    question: 'Why does a deadlift estimate sometimes feel low?',
+    answer:
+      'LeSuer et al. (1997) tested seven prediction equations on 67 untrained students across bench press, squat and deadlift. All equations significantly underestimated the deadlift, by an average of 22.2 to 33.7 lb (9 to 14%), even though correlations with measured 1RM were high. Compare your estimate with a recent lower-rep set before drawing conclusions.',
+  },
+  {
+    question: 'Does dead-stop vs touch-and-go change my estimate?',
+    answer:
+      'Yes. Touch-and-go reps use floor contact and momentum, which can make a set easier to complete. Estimates from touch-and-go sets may therefore differ from a dead-stop estimate. Use one consistent setup when you track your numbers.',
+  },
+  {
+    question: 'Do lifting straps or a belt affect the estimate?',
+    answer:
+      'Straps change grip demand, and a belt changes trunk support, so both can change how many reps you complete at a given weight. Track strapped or belted sets separately from raw sets rather than mixing them in one trend.',
+  },
+  {
+    question: 'Can I use this calculator for sumo, trap bar or Romanian deadlift?',
+    answer:
+      'The arithmetic works for any load and rep count, but each deadlift variation is a different movement with its own maximum. Track one variation as your test lift and do not apply one variation’s 1RM to another with a fixed conversion.',
+  },
+  {
+    question: 'Should I program from my estimated 1RM or a training max?',
+    answer:
+      'Many programs use a training max that is lower than a tested or estimated 1RM, so that working sets stay repeatable on harder days. The calculator shows 90% of the estimate as one reference point. Follow the training max your own program specifies.',
+  },
+  {
+    question: 'How often should I re-estimate my deadlift max?',
+    answer:
+      'Re-estimate after a training block, when working weights have clearly changed, or before starting a new program. A prediction is only as current as the set it uses, so avoid treating one estimate as a fixed daily maximum.',
+  },
+];
+
+const appSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  '@id': 'https://repmaths.com/tools/strength/deadlift-1rm-calculator/#calculator',
+  name: 'Deadlift 1RM Calculator',
+  alternateName: ['Deadlift Max Calculator', 'Deadlift One Rep Max Calculator'],
+  url: 'https://repmaths.com/tools/strength/deadlift-1rm-calculator/',
+  description:
+    'Free deadlift 1RM calculator. Estimate your max deadlift from weight, reps and RIR using Epley, Brzycki, Lander and Lombardi formulas in lb or kg, with plate rounding.',
+  applicationCategory: 'HealthApplication',
+  operatingSystem: 'Any',
+  browserRequirements: 'Requires JavaScript',
+  inLanguage: 'en',
+  isAccessibleForFree: true,
+  featureList: [
+    'Estimate deadlift 1RM from weight and reps',
+    'Four prediction formulas (Epley, Brzycki, Lander, Lombardi)',
+    'Formula comparison and arithmetic average',
+    'Optional reps-in-reserve input',
+    'Optional bodyweight ratio',
+    'Plate rounding in lb and kg',
+    'Percentage chart with plate loading',
+  ],
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  publisher: { '@id': 'https://repmaths.com/#organization' },
+  isPartOf: { '@id': 'https://repmaths.com/#website' },
+};
+
+const jsonLdSafe = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c');
 ---
+
 <Base
-  title="Deadlift Max Calculator — Estimate Your 1RM Safely"
-  description="Free deadlift one rep max calculator. Estimate your true deadlift 1RM using Epley, Brzycki, Lander, and Lombardi formulas without testing a risky true max."
+  title="Deadlift Max Calculator — 1RM, Formulas & % Chart (lb/kg)"
+  description="Free deadlift 1RM calculator. Estimate your max deadlift from weight, reps and RIR with Epley, Brzycki, Lander and Lombardi, in lb or kg."
+  breadcrumbs={breadcrumbs}
+  faqs={faqs}
 >
-  <script type="application/ld+json" set:html={JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "Deadlift Max Calculator",
-    "applicationCategory": "HealthApplication",
-    "operatingSystem": "Any",
-    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-    "description": "Free online deadlift calculator that estimates a lifter's one-rep max (1RM) from a submaximal weight to support strength programming."
-  })} />
+  <script type="application/ld+json" set:html={jsonLdSafe(appSchema)} />
 
-  <script type="application/ld+json" set:html={JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": "How do I calculate my deadlift max safely?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Use a manageable submaximal deadlift set with controlled technique, then enter the weight and completed reps into a deadlift calculator. This estimates your 1RM without requiring a true maximum attempt."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Which formula is most accurate for the deadlift?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Epley is a commonly used formula for compound lifts such as the deadlift, particularly at lower rep counts. Different formulas can produce different estimates, so treat the result as an estimate rather than a guaranteed maximum."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Why does my deadlift 1RM estimate feel too high?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Grip strength, technique, fatigue, and lower back endurance can affect deadlift performance, especially as rep counts increase. If an estimate seems high, compare it with a lower-rep set performed under similar conditions."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Does this formula work the same for men and women?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "These general 1RM prediction formulas can be used for both men and women. Individual accuracy can vary with rep range, training experience, technique, fatigue, and other factors."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "How do I know if grip or muscle fatigue limited my deadlift set?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "If your grip gives out or the bar starts slipping before your legs and back reach the same level of effort, grip may have limited the set. In that situation, consider comparing an estimate from another suitable set performed with consistent equipment and technique."
-        }
-      }
-    ]
-  })} />
+  <div class="tool-page">
+    <header class="tool-header">
+      <p class="eyebrow">Strength Training</p>
+      <h1>Deadlift 1RM Calculator</h1>
+      <p class="intro">
+        Estimate your deadlift one-rep max from a completed set in pounds (lb)
+        or kilograms (kg). Compare four prediction formulas, see their average,
+        and check the load against plate increments for your bar.
+      </p>
+    </header>
 
-  <section class="hero">
-    <h1>Deadlift Max Calculator</h1>
-    <p>Estimate your heavy deadlift one-rep max from a submaximal set without needing to attempt a true maximum.</p>
-  </section>
+    <aside class="quick-answer" aria-label="Deadlift 1RM quick answer">
+      <p>
+        <strong>Example:</strong> 315 lb for 5 reps gives an Epley estimate of
+        <strong>367.5 lb</strong> and a Brzycki estimate of
+        <strong>354.4 lb</strong>. The arithmetic average of all four formulas is
+        about <strong>362.5 lb</strong>, an informal reference rather than a
+        validated improvement in accuracy.
+      </p>
+    </aside>
 
-  <section class="calc-card">
-    <div class="field">
-      <label>Unit</label>
-      <div class="unit-toggle">
-        <button type="button" id="unit-lb" class="active" aria-pressed="true">lb</button>
-        <button type="button" id="unit-kg" aria-pressed="false">kg</button>
+    <section id="calculator" class="calculator-card" aria-labelledby="calculator-heading">
+      <h2 id="calculator-heading">Calculate Your Deadlift Max</h2>
+
+      <form id="dl-form" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <span class="field-label" id="unit-label">Unit</span>
+            <div class="unit-toggle" role="group" aria-labelledby="unit-label">
+              <button type="button" class="unit-btn active" id="unit-lb" aria-pressed="true">Pounds (lb)</button>
+              <button type="button" class="unit-btn" id="unit-kg" aria-pressed="false">Kilograms (kg)</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="field-label" id="formula-label">Formula for the headline result</span>
+            <div class="unit-toggle" role="group" aria-labelledby="formula-label">
+              <button type="button" class="unit-btn active" data-formula="average" aria-pressed="true">Average</button>
+              <button type="button" class="unit-btn" data-formula="epley" aria-pressed="false">Epley</button>
+              <button type="button" class="unit-btn" data-formula="brzycki" aria-pressed="false">Brzycki</button>
+              <button type="button" class="unit-btn" data-formula="lander" aria-pressed="false">Lander</button>
+              <button type="button" class="unit-btn" data-formula="lombardi" aria-pressed="false">Lombardi</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="weight">Weight lifted (<span class="unit-text">lb</span>)</label>
+            <div class="input-with-unit">
+              <input id="weight" type="number" placeholder="e.g. 315" inputmode="decimal" min="0" step="any" value="315" autocomplete="off" aria-describedby="weight-help error" />
+              <span class="unit-text">lb</span>
+            </div>
+            <p class="field-help" id="weight-help">Include the bar and all plates.</p>
+          </div>
+
+          <div class="field">
+            <label for="reps">Reps completed</label>
+            <div class="input-with-unit">
+              <input id="reps" type="number" placeholder="e.g. 5" inputmode="numeric" min="1" max="30" step="1" value="5" autocomplete="off" aria-describedby="reps-help error" />
+              <span>reps</span>
+            </div>
+            <p class="field-help" id="reps-help">Count only successful reps from a clean set taken close to failure.</p>
+          </div>
+
+          <div class="field">
+            <label for="rir">Reps in reserve (optional)</label>
+            <div class="input-with-unit">
+              <input id="rir" type="number" placeholder="e.g. 0" inputmode="numeric" min="0" max="10" step="1" value="0" autocomplete="off" aria-describedby="rir-help error" />
+              <span>RIR</span>
+            </div>
+            <p class="field-help" id="rir-help">Reps you could still have done. Use 0 if you went to failure. This is a practical adjustment, not a validated formula.</p>
+          </div>
+
+          <div class="field">
+            <label for="bodyweight">Bodyweight (optional, <span class="unit-text">lb</span>)</label>
+            <div class="input-with-unit">
+              <input id="bodyweight" type="number" placeholder="e.g. 180" inputmode="decimal" min="0" step="any" autocomplete="off" aria-describedby="bodyweight-help error" />
+              <span class="unit-text">lb</span>
+            </div>
+            <p class="field-help" id="bodyweight-help">Used only for the bodyweight ratio readout.</p>
+          </div>
+
+          <div class="field full">
+            <label for="rounding">Round plate loads to</label>
+            <select id="rounding">
+              <option value="exact">Exact (0.1)</option>
+              <option value="small" selected>Nearest 5 lb / 2.5 kg</option>
+              <option value="large">Nearest 10 lb / 5 kg</option>
+            </select>
+            <p class="field-help">Smallest increments match the listed plates: 2.5 lb or 1.25 kg per side.</p>
+          </div>
+
+          <fieldset class="field full">
+            <legend class="field-label">Equipment used (optional)</legend>
+            <div class="chip-row">
+              <label class="chip-check"><input id="eqStraps" type="checkbox" /> <span>Straps</span></label>
+              <label class="chip-check"><input id="eqBelt" type="checkbox" /> <span>Belt</span></label>
+            </div>
+            <p class="field-help">Leave both unchecked for a raw set. Strapped or belted sets are best tracked separately.</p>
+          </fieldset>
+        </div>
+
+        <p id="error" class="message error" role="alert" hidden></p>
+        <button type="submit" class="calc-btn" id="calc-btn">Calculate Deadlift Max</button>
+      </form>
+
+      <div id="announcement" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+      <div id="results" class="results" hidden>
+        <div class="result-primary">
+          <span class="result-label" id="result-label">Estimated deadlift 1RM</span>
+          <strong id="result-main">—</strong>
+          <span class="result-unit" id="result-unit">lb</span>
+          <span class="result-secondary" id="result-summary"></span>
+          <span class="result-secondary" id="result-agreement"></span>
+          <span class="result-secondary" id="result-ratio"></span>
+          <span class="result-secondary" id="result-90"></span>
+        </div>
+
+        <p id="plates-note" class="message warning" hidden></p>
+        <p id="gap-warning" class="message warning" hidden></p>
+
+        <h3>Formula comparison</h3>
+        <div class="comparison-table-wrap" role="region" aria-label="Formula comparison" tabindex="0">
+          <table class="dynamic-chart-table">
+            <caption>Estimated deadlift 1RM across prediction formulas (before plate rounding)</caption>
+            <thead>
+              <tr>
+                <th scope="col">Formula</th>
+                <th scope="col">Estimated 1RM</th>
+              </tr>
+            </thead>
+            <tbody id="table-formula-body"></tbody>
+          </table>
+        </div>
+
+        <h3>Percentage chart</h3>
+        <p class="calculator-note">
+          Loads at 70–100% of your headline estimate, with approximate reps to
+          failure from the NSCA training load chart and plate loading per side.
+        </p>
+        <div class="comparison-table-wrap" role="region" aria-label="Percentage chart with plates" tabindex="0">
+          <table class="dynamic-chart-table">
+            <caption>Deadlift loads by percentage of estimated 1RM</caption>
+            <thead>
+              <tr>
+                <th scope="col">% of 1RM</th>
+                <th scope="col">Weight</th>
+                <th scope="col">Approx. reps to failure</th>
+                <th scope="col">Plates per side</th>
+              </tr>
+            </thead>
+            <tbody id="table-percent-body"></tbody>
+          </table>
+        </div>
+
+        <div class="result-actions">
+          <a class="btn-primary" href="/tools/training/training-max-calculator/">Training Max Calculator</a>
+          <a class="btn-secondary" href="/tools/equipment/plate-calculator/">Plate Calculator</a>
+          <a class="btn-secondary" href="/tools/strength/strength-standards-calculator/">Strength Standards</a>
+        </div>
       </div>
-    </div>
 
-    <div class="field">
-      <label>Formula</label>
-      <div class="unit-toggle">
-        <button type="button" id="formula-epley" class="active" aria-pressed="true">Epley</button>
-        <button type="button" id="formula-brzycki" aria-pressed="false">Brzycki</button>
-        <button type="button" id="formula-lander" aria-pressed="false">Lander</button>
-        <button type="button" id="formula-lombardi" aria-pressed="false">Lombardi</button>
+      <p class="calculator-note">
+        Results are mathematical estimates from repetition-based prediction equations, not a direct measurement of your maximum. Accuracy varies with rep count, technique, grip, fatigue and how close the set was to failure. This is not medical advice.
+      </p>
+    </section>
+
+    <section class="content-section">
+      <h2>What Is a Deadlift 1RM?</h2>
+      <p>
+        Your <strong>deadlift one-rep max (1RM)</strong> is the heaviest load
+        you can lift once with a defined setup and technique. A deadlift 1RM
+        calculator estimates that number from a set you have already completed,
+        so you do not need a maximal attempt to plan your training.
+      </p>
+      <p>
+        For a general estimate across lifts, use the
+        <a href="/tools/strength/1rm-calculator/">1RM Calculator</a>. To convert
+        a known rep max into another rep target, use the
+        <a href="/tools/strength/rep-max-calculator/">Rep Max Calculator</a>. For
+        percentage-based loads, use the
+        <a href="/tools/strength/1rm-percentage-calculator/">1RM Percentage Calculator</a>.
+      </p>
+    </section>
+
+    <section class="content-section">
+      <h2>How to Use This Calculator</h2>
+      <ol>
+        <li>Enter the total weight you lifted, including the bar and plates.</li>
+        <li>Enter the number of clean, successful reps.</li>
+        <li>If you stopped with reps left, enter that count as RIR. Leave it at 0 for a set taken to failure.</li>
+        <li>Choose lb or kg, and choose the plate rounding that matches your bar and plates.</li>
+        <li>Read the average estimate, the formula comparison and the percentage chart.</li>
+      </ol>
+      <p>
+        When RIR is above zero, the calculator adds it to the completed reps
+        before applying the formulas, so 5 reps with 2 RIR is treated as 7
+        effective reps. This is a practical adjustment based on the
+        RIR-based rating of perceived exertion scale described by Zourdos et
+        al. (2016). It is not a validated formula of its own. A true 1-rep set
+        at RIR 0 is treated as your measured 1RM.
+        <a href="https://pubmed.ncbi.nlm.nih.gov/26049792/" target="_blank" rel="noopener noreferrer">Read the Zourdos et al. (2016) study</a>.
+      </p>
+    </section>
+
+    <section class="content-section">
+      <h2>Worked Example: 315 lb for 5 Reps</h2>
+      <div class="formula-box">
+        <strong>Epley:</strong> 315 × (1 + 5 ÷ 30) = <strong>367.5 lb</strong><br />
+        <strong>Brzycki:</strong> 315 × 36 ÷ (37 − 5) = <strong>354.4 lb</strong><br />
+        <strong>Lander:</strong> 100 × 315 ÷ (101.3 − 2.67123 × 5) = <strong>358.2 lb</strong><br />
+        <strong>Lombardi:</strong> 315 × 5<sup>0.10</sup> = <strong>370.0 lb</strong><br />
+        <strong>Average of the four:</strong> <strong>362.5 lb</strong>
       </div>
-    </div>
-
-    <div class="field">
-      <label for="weight">Weight Lifted</label>
-      <input
-        type="number"
-        id="weight"
-        placeholder="e.g. 405"
-        inputmode="decimal"
-        min="0"
-        step="any"
-      />
-    </div>
-
-    <div class="field">
-      <label for="reps">Reps Completed</label>
-      <input
-        type="number"
-        id="reps"
-        placeholder="e.g. 5"
-        inputmode="numeric"
-        min="1"
-        step="1"
-      />
-    </div>
-
-    <button class="btn-primary" id="calc-btn">Calculate Deadlift Max</button>
-
-    <div class="result-box" id="result-box">
-      <div class="big-number" id="result-1rm">–</div>
-      <div class="label" id="result-label">Estimated Deadlift Max</div>
-
-      <table class="result-table" id="result-table">
-        <thead>
-          <tr><th>% of 1RM</th><th>Weight</th></tr>
-        </thead>
-        <tbody id="result-table-body"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <article class="article-section">
-    <h2>Why Estimate Your Deadlift Max?</h2>
-
-    <p>
-      The deadlift is a major posterior-chain strength exercise involving
-      the hamstrings, glutes, spinal erectors, and grip. Heavy deadlift
-      testing also requires appropriate technique, setup, recovery, and
-      safety precautions. A true one-rep max is not necessary for every
-      training program.
-    </p>
-
-    <p>
-      A deadlift max calculator lets you estimate your 1RM from a
-      submaximal set instead. This gives you a useful reference for
-      programming and comparing training loads without requiring a true
-      maximum attempt.
-    </p>
-
-    <p>
-      For a general estimate, use the
-      <a href="/tools/strength/1rm-calculator/">1RM Calculator</a>.
-      If you want to convert your deadlift performance to another rep
-      target, use the
-      <a href="/tools/strength/rep-max-calculator/">Rep Max Calculator</a>.
-      You can also use the
-      <a href="/tools/strength/1rm-percentage-calculator/">1RM Percentage Calculator</a>
-      to turn your estimated 1RM into percentage-based training loads, or
-      compare another major lower-body lift with the
-      <a href="/tools/strength/squat-1rm-calculator/">Squat Max Calculator</a>.
-    </p>
-  </article>
-
-  <article class="article-section">
-    <h2>How to Use This Calculator</h2>
-
-    <p>
-      Enter the heaviest weight you deadlifted for a clean set with
-      consistent technique, along with the number of reps completed.
-      Choose a formula and unit, then calculate.
-    </p>
-
-    <p>
-      Lower-rep sets are generally more appropriate when using a 1RM
-      prediction equation because fatigue, grip limitations, technique
-      changes, and pacing can have a larger effect as repetitions increase.
-      Use similar lifting conditions when comparing estimates over time.
-    </p>
-  </article>
-
-  <article class="article-section">
-    <h2>Deadlift Percentage Chart &amp; Training Zones</h2>
-
-    <p>
-      Once you have your estimated deadlift 1RM, applying percentages can
-      help organize training loads around different goals. The relationship
-      between percentage of 1RM and achievable reps varies between lifters,
-      exercises, and training days, so these ranges are useful as planning
-      guides rather than fixed rules.
-    </p>
-
-    <ul>
-      <li>
-        <strong>90%–100% (1–3 reps):</strong>
-        <em>Peaking &amp; power.</em>
-        Often used for heavier strength work or preparation for a strength
-        test. This zone is demanding, so technique, setup, recovery, and
-        appropriate safety measures matter.
-      </li>
-
-      <li>
-        <strong>80%–85% (4–6 reps):</strong>
-        <em>Strength &amp; density.</em>
-        A commonly used heavier loading zone for strength-focused training.
-      </li>
-
-      <li>
-        <strong>70%–75% (8–12 reps):</strong>
-        <em>Hypertrophy.</em>
-        Can be used for moderate-load resistance training, although grip
-        and general fatigue may become important limiting factors.
-      </li>
-
-      <li>
-        <strong>60%–65% (12–15+ reps):</strong>
-        <em>Conditioning &amp; endurance.</em>
-        Lighter, higher-repetition deadlift work may be appropriate in some
-        programs, but exercise selection, technique, fatigue, and recovery
-        should be considered.
-      </li>
-    </ul>
-  </article>
-
-  <article class="article-section">
-    <h2>Deadlift Math: How the Formulas Differ</h2>
-
-    <p>
-      Deadlift performance can be affected by grip strength, technique,
-      lower back endurance, fatigue, and rep count. Here is how each
-      formula estimates your deadlift max:
-    </p>
-
-    <h3>1. Epley Formula</h3>
-
-    <p>
-      <code>1RM = Weight × (1 + Reps / 30)</code><br />
-      A widely used 1RM prediction equation that models the relationship
-      between weight and reps in a simple linear form.
-      <strong>Best for:</strong> comparing deadlift sets in the lower-rep
-      range.
-    </p>
-
-    <h3>2. Brzycki Formula</h3>
-
-    <p>
-      <code>1RM = Weight × 36 / (37 − Reps)</code><br />
-      A commonly used 1RM prediction equation that becomes undefined at
-      37 reps because its denominator reaches zero. It is mathematically
-      defined for integer rep counts from 1 through 36.
-      <strong>Best for:</strong> heavier low-rep sets.
-    </p>
-
-    <h3>3. Lander Formula</h3>
-
-    <p>
-      <code>1RM = (100 × Weight) / (101.3 − 2.67123 × Reps)</code><br />
-      Another commonly used 1RM prediction equation. It is mathematically
-      defined for integer rep counts from 1 through 37; prediction
-      reliability can vary as rep count increases.
-      <strong>Best for:</strong> comparing estimates from moderate-rep sets.
-    </p>
-
-    <h3>4. Lombardi Formula</h3>
-
-    <p>
-      <code>1RM = Weight × Reps^0.10</code><br />
-      A non-linear 1RM prediction model without the same denominator limit
-      as Brzycki or Lander. Like other prediction equations, its estimate
-      may become less representative of a true 1RM as rep count increases.
-      <strong>Best for:</strong> comparing estimates from higher-rep sets.
-    </p>
-  </article>
-
-  <article class="article-section">
-    <h2>Frequently Asked Questions</h2>
-
-    <div class="faq-item">
-      <h3>How do I calculate my deadlift max safely?</h3>
       <p>
-        Use a manageable submaximal set and enter the weight and completed
-        reps here to estimate your 1RM rather than attempting a true
-        maximum. Appropriate technique, setup, and safety precautions still
-        matter when lifting heavy loads.
+        The four formulas do not agree exactly, and the spread between them is
+        useful information. A wide spread shows that the equations produce
+        more divergent estimates for the set. It is not a statistical
+        confidence interval or a direct measure of prediction accuracy. The
+        average is an informal reference, not a validated accuracy improvement
+        over any single formula.
       </p>
-    </div>
+    </section>
 
-    <div class="faq-item">
-      <h3>Which formula is most accurate for the deadlift?</h3>
+    <section class="content-section">
+      <h2>Why Deadlift Estimates Can Run Low</h2>
       <p>
-        Epley is commonly used for compound lifts such as the deadlift,
-        particularly at lower rep counts. Different formulas can produce
-        different estimates, so treat the calculated value as an estimate
-        rather than a guaranteed maximum.
+        LeSuer et al. (1997) tested seven prediction equations on 67 untrained
+        students (40 men and 27 women) across the bench press, squat and
+        deadlift. Correlations with measured 1RM were high, above 0.95, but
+        every equation significantly underestimated the deadlift, by an average
+        of 22.2 to 33.7 lb (9 to 14%). The study population was untrained, so
+        results for trained lifters may differ.
+        <a href="https://pubmed.ncbi.nlm.nih.gov/?term=LeSuer+1997+accuracy+prediction+equations+1-RM" target="_blank" rel="noopener noreferrer">Search the LeSuer et al. (1997) study</a>.
       </p>
-    </div>
-
-    <div class="faq-item">
-      <h3>Why does my deadlift 1RM estimate feel too high?</h3>
       <p>
-        Grip strength, fatigue, technique, and rep count can affect a
-        deadlift estimate. Try comparing the result with a lower-rep set
-        performed under similar conditions.
+        If your estimate feels low compared with a recent lower-rep set, that is
+        consistent with this research. Compare estimates from similar sets under
+        similar conditions rather than relying on one number.
       </p>
-    </div>
+    </section>
 
-    <div class="faq-item">
-      <h3>Does this formula work the same for men and women?</h3>
+    <section class="content-section">
+      <h2>Reps, Accuracy and Rep Count</h2>
       <p>
-        These general-population formulas can be used for both men and
-        women, though individual accuracy can vary with rep range, training
-        experience, technique, fatigue, and other factors.
+        Reynolds, Gordon and Robergs (2006) studied 70 adults on the leg press
+        and chest press, not the deadlift. They found a nonlinear relationship
+        between load and repetitions and advised against using more than 10
+        repetitions with linear equations to estimate 1RM for those exercises.
+        The calculator shows a caution when effective reps are above 10.
+        <a href="https://pubmed.ncbi.nlm.nih.gov/16937972/" target="_blank" rel="noopener noreferrer">Read the Reynolds et al. (2006) study</a>.
       </p>
-    </div>
-
-    <div class="faq-item">
-      <h3>How do I know if grip or muscle fatigue limited my set?</h3>
       <p>
-        If your grip gives out or the bar starts slipping before your legs
-        and back reach the same level of effort, grip may have limited the
-        set. For a more consistent comparison, repeat the estimate under
-        similar equipment and lifting conditions.
+        Mayhew et al. (1995) found that among the equations they examined, Brzycki
+        was the most accurate for bench press sets of 10 or fewer repetitions.
+        That finding is specific to the bench press and should not be applied to
+        the deadlift without testing.
+        <a href="https://pubmed.ncbi.nlm.nih.gov/7500624/" target="_blank" rel="noopener noreferrer">Read the Mayhew et al. (1995) study</a>.
       </p>
-    </div>
-  </article>
+    </section>
 
-  <RelatedTools currentToolId="deadlift-1rm-calculator" />
+    <section class="content-section">
+      <h2>Dead-Stop vs Touch-and-Go</h2>
+      <p>
+        A dead-stop rep starts from the floor every time. A touch-and-go rep
+        lets the bar touch the floor and reverse immediately, which can make the
+        set easier to complete. Because the formulas assume each rep is a
+        standalone effort, estimates from touch-and-go sets may not match a
+        dead-stop maximum.
+      </p>
+      <p>
+        For tracking, use one consistent setup. If you are comparing your
+        estimate with a competition-style dead-stop lift, enter only dead-stop
+        sets.
+      </p>
+    </section>
+
+    <section class="content-section">
+      <h2>Straps, Belts and Grip</h2>
+      <p>
+        Grip is often a limiting factor in the deadlift. Straps reduce grip
+        demand, and a belt changes trunk support, so either can change how many
+        reps you complete at a given weight. Because of this, a strapped or
+        belted set is not the same baseline as a raw set.
+      </p>
+      <p>
+        If you use straps or a belt, track those sets separately from raw sets.
+        If you compete raw, calculate from raw sets only.
+      </p>
+    </section>
+
+    <section class="content-section">
+      <h2>Conventional, Sumo, Trap Bar and RDL</h2>
+      <p>
+        Each deadlift variation is a different movement, with its own setup,
+        leverage and muscle demands. The formulas can be applied to any of them,
+        but the resulting estimate belongs only to the variation you performed.
+      </p>
+      <p>
+        Choose one variation as your test lift and track its estimate over time.
+        Avoid converting between variations with a fixed percentage, because the
+        relationship depends on the lifter and the setup.
+      </p>
+    </section>
+
+    <section class="content-section">
+      <h2>Percentage Chart and Plate Loading</h2>
+      <p>
+        The percentage chart applies percentages to your headline estimate. The
+        approximate reps to failure in the table come from the NSCA training load
+        chart, which lists 2 reps at 95%, 4 at 90%, 6 at 85%, 8 at 80%, 10 at 75%
+        and 12 at 70%. These are approximate values and vary between lifters.
+        <a href="https://www.nsca.com/contentassets/61d813865e264c6e852cadfe247eae52/nsca_training_load_chart.pdf" target="_blank" rel="noopener noreferrer">View the NSCA Training Load Chart</a>.
+      </p>
+      <p>
+        Plate loading uses a standard bar: 45 lb (20 kg) in the lb setting and
+        20 kg in the kg setting. The listed plates include 2.5 lb or 1.25 kg
+        plates as the smallest available plates per side. Where a rounded load
+        cannot be built from the listed plates, the calculator shows the
+        remainder per side and the actual loaded weight. Check your own bar
+        weight and plate inventory before loading.
+      </p>
+    </section>
+
+    <section class="content-section">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        {faqs.map((faq) => (
+          <details>
+            <summary>{faq.question}</summary>
+            <p>{faq.answer}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <section class="content-section sources">
+      <h2>Sources &amp; Methodology</h2>
+      <p>
+        The calculator applies four repetition-based prediction equations to the
+        set you enter. The headline value is their arithmetic average, and the
+        formula comparison shows each result. The calculator does not claim that
+        any formula is universally most accurate, and it does not estimate a
+        guaranteed maximum.
+      </p>
+      <ul>
+        <li>
+          LeSuer DA, McCormick JH, Mayhew JL, Wasserstein RL, Arnold MD. The accuracy of prediction equations for estimating 1-RM performance in the bench press, squat, and deadlift. <em>Journal of Strength and Conditioning Research</em>. 1997;11(4):211–213.
+        </li>
+        <li>
+          Reynolds JM, Gordon TJ, Robergs RA. Prediction of one repetition maximum strength from multiple repetition maximum testing and anthropometry. <em>Journal of Strength and Conditioning Research</em>. 2006;20(3):584–592. doi:10.1519/R-15304.1. PMID: 16937972.
+        </li>
+        <li>
+          Mayhew JL, Prinster JL, Ware JS, Zimmer DL, Arabas JR, Bemben MG. Muscular endurance repetitions to predict bench press strength in men of different training levels. <em>Journal of Sports Medicine and Physical Fitness</em>. 1995;35(2):108–113. PMID: 7500624.
+        </li>
+        <li>
+          Zourdos MC, Klemp A, Dolan C, et al. Novel resistance training-specific rating of perceived exertion scale measuring repetitions in reserve. <em>Journal of Strength and Conditioning Research</em>. 2016;30(1):267–275. doi:10.1519/JSC.0000000000001049. PMID: 26049792.
+        </li>
+        <li>
+          Nuzzo JL, Pinto MD, Nosaka K, Steele J. Maximal number of repetitions at percentages of the one repetition maximum: a meta-regression and moderator analysis of sex, age, training status, and exercise. <em>Sports Medicine</em>. 2024;54(2):303–321. doi:10.1007/s40279-023-01937-7.
+        </li>
+        <li>
+          National Strength and Conditioning Association. NSCA Training Load Chart.
+        </li>
+      </ul>
+      <p>
+        This calculator is a training-planning aid for healthy adults. It is not
+        medical advice and does not replace individualized coaching, technique
+        instruction or appropriate spotting and safety for heavy pulling.
+      </p>
+    </section>
+
+    <RelatedTools currentToolId="deadlift-1rm-calculator" />
+  </div>
+
+  <style>
+    .tool-page { max-width: 900px; margin: 0 auto; }
+    .tool-header { margin-bottom: 28px; }
+    .eyebrow { margin: 0 0 8px; color: var(--accent); font-size: 0.78rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+    .tool-header h1 { margin: 0 0 16px; font-size: clamp(1.8rem, 4vw, 2.55rem); line-height: 1.12; }
+    .intro { max-width: 760px; margin: 0; color: var(--text-muted); font-size: 1.02rem; line-height: 1.7; }
+    .quick-answer { background: var(--surface); border-left: 4px solid var(--accent); border-radius: 6px; padding: 16px 18px; margin: 0 0 24px; }
+    .quick-answer p { margin: 0; color: #c7cbd2; font-size: 0.92rem; line-height: 1.6; }
+    .quick-answer strong { color: var(--accent); }
+    .calculator-card { padding: 22px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.14); }
+    .calculator-card h2 { margin: 0 0 20px; font-size: 1.3rem; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .calculator-card .field { min-width: 0; }
+    .calculator-card .field.full { grid-column: 1 / -1; }
+    .calculator-card label, .calculator-card .field-label { display: block; margin-bottom: 8px; font-size: 0.9rem; font-weight: 700; }
+    .calculator-card input, .calculator-card select { width: 100%; min-height: 46px; padding: 10px 12px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; font: inherit; font-size: 16px; }
+    .calculator-card input:disabled { opacity: 0.5; cursor: not-allowed; }
+    .calculator-card input:focus, .calculator-card select:focus, .calculator-card button:focus-visible, .content-section a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .input-with-unit { display: flex; align-items: center; gap: 8px; }
+    .input-with-unit input { flex: 1; min-width: 0; }
+    .input-with-unit span { flex: 0 0 auto; color: var(--text-muted); font-size: 0.82rem; font-weight: 700; }
+    .calculator-card .unit-toggle { display: flex; flex-wrap: wrap; width: 100%; gap: 4px; margin-bottom: 8px; padding: 3px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; }
+    .calculator-card .unit-btn { flex: 1 1 100px; min-height: 44px; min-width: 58px; padding: 7px 10px; border: 0; border-radius: 7px; color: var(--text-muted); background: transparent; font: inherit; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
+    .calculator-card .unit-btn.active { color: var(--text); background: var(--surface); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18); }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip-check { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; font: inherit; font-weight: 700; cursor: pointer; }
+    .chip-check:hover { border-color: var(--accent); }
+    .chip-check input[type="checkbox"] { width: auto; min-height: 0; padding: 0; accent-color: var(--accent); }
+    .calculator-card fieldset { border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .field-help { margin: 7px 0 0; color: var(--text-muted); font-size: 0.8rem; line-height: 1.5; }
+    .message { margin-top: 14px; padding: 13px 14px; border-radius: 10px; font-size: 0.88rem; line-height: 1.55; }
+    .message.error { color: #ffd2c7; border: 1px solid #b94a48; background: rgba(185, 74, 72, 0.12); }
+    .message.warning { color: #ffe9b8; border: 1px solid #b8860b; background: rgba(184, 134, 11, 0.12); }
+    .message[hidden] { display: none !important; }
+    .calc-btn { width: 100%; min-height: 48px; margin-top: 18px; padding: 12px 16px; color: #0f1115; background: var(--accent); border: 0; border-radius: 10px; font: inherit; font-weight: 800; cursor: pointer; }
+    .calc-btn:hover { background: var(--accent-hover); }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    .results { margin-top: 22px; }
+    .results[hidden] { display: none !important; }
+    .result-primary { padding: 22px; text-align: center; background: var(--surface-2); border: 1px solid var(--accent); border-radius: 14px; }
+    .result-label { display: block; margin-bottom: 6px; color: var(--text-muted); font-size: 0.82rem; font-weight: 700; }
+    .result-primary strong { display: block; font-size: clamp(2rem, 7vw, 3rem); line-height: 1.1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .result-unit, .result-secondary { display: block; margin-top: 6px; color: var(--text-muted); font-size: 0.85rem; }
+    .results h3 { margin: 26px 0 8px; font-size: 1.05rem; }
+    .result-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .result-actions a { display: inline-flex; flex: 1 1 180px; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border-radius: 10px; font-size: 0.9rem; font-weight: 700; text-align: center; text-decoration: none; }
+    .result-actions .btn-primary { color: #0f1115; background: var(--accent); }
+    .result-actions .btn-secondary { color: var(--text); background: var(--surface); border: 1px solid var(--border); }
+    .calculator-note { margin: 16px 0 0; color: var(--text-muted); font-size: 0.78rem; line-height: 1.6; }
+    .content-section { margin-top: 42px; }
+    .content-section h2 { margin: 0 0 14px; font-size: 1.45rem; line-height: 1.25; }
+    .content-section h3 { margin: 24px 0 10px; font-size: 1.1rem; line-height: 1.35; }
+    .content-section p, .content-section li { color: var(--text); line-height: 1.72; overflow-wrap: anywhere; }
+    .content-section p { margin: 0 0 15px; }
+    .content-section ol, .content-section ul { padding-left: 22px; }
+    .content-section a { color: var(--accent); font-weight: 650; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    .content-section code { display: inline-block; padding: 2px 5px; border-radius: 4px; background: var(--surface-2); font-size: 0.86em; color: var(--accent); }
+    .formula-box { margin: 18px 0; padding: 16px; background: var(--surface-2); border-left: 3px solid var(--accent); border-radius: 8px; line-height: 1.7; }
+    .comparison-table-wrap { margin: 16px 0 22px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .dynamic-chart-table { width: 100%; min-width: 0; border-collapse: collapse; }
+    .content-section table { width: 100%; min-width: 560px; border-collapse: collapse; }
+    .calculator-card :global(caption), .content-section :global(caption) { margin-bottom: 8px; color: var(--text-muted); font-size: 0.82rem; text-align: left; }
+    .calculator-card :global(th), .calculator-card :global(td), .content-section :global(th), .content-section :global(td) { padding: 12px; border: 1px solid var(--border); text-align: left; vertical-align: top; line-height: 1.5; }
+    .calculator-card :global(th), .content-section :global(th) { background: var(--surface-2); font-size: 0.88rem; }
+    .calculator-card :global(td), .content-section :global(td) { font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+    .faq-list { display: grid; gap: 10px; }
+    .faq-list details { padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+    .faq-list summary { cursor: pointer; font-weight: 700; line-height: 1.5; }
+    .faq-list p { margin: 10px 0 0; color: var(--text-muted); }
+    .sources li { margin-bottom: 10px; }
+    @media (max-width: 680px) { .calculator-card { padding: 17px; } .form-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 460px) { .form-grid { grid-template-columns: 1fr; } .calculator-card .field.full { grid-column: auto; } .result-primary { padding: 19px 12px; } .result-actions a { flex: 1 1 100%; } }
+  </style>
 
   <script>
-    let unit = "lb";
-    let formula = "epley";
+    type Unit = "lb" | "kg";
+    type Formula = "average" | "epley" | "brzycki" | "lander" | "lombardi";
+    type PlateStatus = "below" | "bar" | "loaded";
 
-    const unitLb = document.getElementById("unit-lb");
-    const unitKg = document.getElementById("unit-kg");
+    const LB_PER_KG = 2.2046226218;
+    const MAX_INPUT_KG = 1000;
+    const MAX_INPUT_LB = Math.floor(MAX_INPUT_KG * LB_PER_KG * 100) / 100;
+    const MAX_EFFECTIVE_REPS = 30;
+    const GAP_THRESHOLD_REPS = 10;
+    const PLATE_EPSILON = 1e-9;
 
-    const formEpley = document.getElementById("formula-epley");
-    const formBrzycki = document.getElementById("formula-brzycki");
-    const formLander = document.getElementById("formula-lander");
-    const formLombardi = document.getElementById("formula-lombardi");
+    const PERCENTAGES = [
+      { pct: 100, reps: 1 },
+      { pct: 95, reps: 2 },
+      { pct: 90, reps: 4 },
+      { pct: 85, reps: 6 },
+      { pct: 80, reps: 8 },
+      { pct: 75, reps: 10 },
+      { pct: 70, reps: 12 },
+    ];
 
-    const weightInput =
-      document.getElementById("weight") as HTMLInputElement | null;
+    const FORMULA_LABELS: Record<Exclude<Formula, "average">, string> = {
+      epley: "Epley",
+      brzycki: "Brzycki",
+      lander: "Lander",
+      lombardi: "Lombardi",
+    };
 
-    const repsInput =
-      document.getElementById("reps") as HTMLInputElement | null;
+    const PLATES_LB = { bar: 45, plates: [45, 35, 25, 10, 5, 2.5] };
+    const PLATES_KG = { bar: 20, plates: [25, 20, 15, 10, 5, 2.5, 1.25] };
 
-    const calcBtn = document.getElementById("calc-btn");
-    const result1rm = document.getElementById("result-1rm");
+    let unit: Unit = "lb";
+    let formula: Formula = "average";
+
+    // Canonical kg values preserve precision across unit toggles.
+    const canonicalKg = new Map<HTMLInputElement, number | null>();
+    const lastWritten = new Map<HTMLInputElement, string>();
+
+    const form = document.getElementById("dl-form") as HTMLFormElement | null;
+    const unitLbBtn = document.getElementById("unit-lb");
+    const unitKgBtn = document.getElementById("unit-kg");
+    const formulaButtons: Record<Formula, HTMLElement | null> = {
+      average: document.querySelector<HTMLElement>('[data-formula="average"]'),
+      epley: document.querySelector<HTMLElement>('[data-formula="epley"]'),
+      brzycki: document.querySelector<HTMLElement>('[data-formula="brzycki"]'),
+      lander: document.querySelector<HTMLElement>('[data-formula="lander"]'),
+      lombardi: document.querySelector<HTMLElement>('[data-formula="lombardi"]'),
+    };
+
+    const weightEl = document.getElementById("weight") as HTMLInputElement | null;
+    const repsEl = document.getElementById("reps") as HTMLInputElement | null;
+    const rirEl = document.getElementById("rir") as HTMLInputElement | null;
+    const bodyweightEl = document.getElementById("bodyweight") as HTMLInputElement | null;
+    const roundingEl = document.getElementById("rounding") as HTMLSelectElement | null;
+    const strapsEl = document.getElementById("eqStraps") as HTMLInputElement | null;
+    const beltEl = document.getElementById("eqBelt") as HTMLInputElement | null;
+
+    const calculator = document.getElementById("calculator");
+    const unitTexts = calculator?.querySelectorAll<HTMLElement>(".unit-text") ?? [];
+
+    const errorEl = document.getElementById("error");
+    const resultsEl = document.getElementById("results");
+    const resultMain = document.getElementById("result-main");
     const resultLabel = document.getElementById("result-label");
-    const resultTableBody = document.getElementById("result-table-body");
-    const resultBox = document.getElementById("result-box");
+    const resultUnit = document.getElementById("result-unit");
+    const resultSummary = document.getElementById("result-summary");
+    const resultAgreement = document.getElementById("result-agreement");
+    const resultRatio = document.getElementById("result-ratio");
+    const result90 = document.getElementById("result-90");
+    const platesNote = document.getElementById("plates-note");
+    const gapWarning = document.getElementById("gap-warning");
+    const tableFormulaBody = document.getElementById("table-formula-body");
+    const tablePercentBody = document.getElementById("table-percent-body");
+    const announcement = document.getElementById("announcement");
 
-    if (unitLb) {
-      unitLb.addEventListener("click", () => setUnit("lb"));
+    function maxForUnit(): number {
+      return unit === "kg" ? MAX_INPUT_KG : MAX_INPUT_LB;
     }
 
-    if (unitKg) {
-      unitKg.addEventListener("click", () => setUnit("kg"));
+    function displayValue(value: number): string {
+      return String(Math.round(value * 10) / 10);
     }
 
-    if (formEpley) {
-      formEpley.addEventListener("click", () => setFormula("epley"));
+    function displayExact(value: number): string {
+      return String(Number(value.toFixed(2)));
     }
 
-    if (formBrzycki) {
-      formBrzycki.addEventListener("click", () => setFormula("brzycki"));
+    function toKg(value: number): number {
+      return unit === "kg" ? value : value / LB_PER_KG;
     }
 
-    if (formLander) {
-      formLander.addEventListener("click", () => setFormula("lander"));
+    function fromKg(kg: number): number {
+      return unit === "kg" ? kg : kg * LB_PER_KG;
     }
 
-    if (formLombardi) {
-      formLombardi.addEventListener("click", () => setFormula("lombardi"));
+    function fromKgFor(target: Unit, kg: number): number {
+      return target === "kg" ? kg : kg * LB_PER_KG;
     }
 
-    function setUnit(newUnit: string) {
-      if (newUnit !== "lb" && newUnit !== "kg") return;
-      if (newUnit === unit) return;
+    function roundingStep(): number {
+      const choice = roundingEl?.value ?? "exact";
+      if (choice === "exact") return 0;
 
-      if (weightInput) {
-        const currentVal = Number(weightInput.value);
-
-        if (Number.isFinite(currentVal) && currentVal > 0) {
-          weightInput.value =
-            newUnit === "kg"
-              ? (currentVal / 2.20462).toFixed(1)
-              : (currentVal * 2.20462).toFixed(1);
-        }
+      if (unit === "kg") {
+        return choice === "small" ? 2.5 : 5;
       }
 
-      unit = newUnit;
-
-      if (unitLb) {
-        unitLb.classList.toggle("active", unit === "lb");
-        unitLb.setAttribute(
-          "aria-pressed",
-          String(unit === "lb")
-        );
-      }
-
-      if (unitKg) {
-        unitKg.classList.toggle("active", unit === "kg");
-        unitKg.setAttribute(
-          "aria-pressed",
-          String(unit === "kg")
-        );
-      }
+      return choice === "small" ? 5 : 10;
     }
 
-    function setFormula(f: string) {
-      const validFormulas = [
-        "epley",
-        "brzycki",
-        "lander",
-        "lombardi"
-      ];
+    function roundLoad(value: number): number {
+      const step = roundingStep();
 
-      if (!validFormulas.includes(f)) return;
-
-      formula = f;
-
-      const map: Record<string, HTMLElement | null> = {
-        epley: formEpley,
-        brzycki: formBrzycki,
-        lander: formLander,
-        lombardi: formLombardi
-      };
-
-      for (const key in map) {
-        const el = map[key];
-
-        if (el) {
-          el.classList.toggle("active", f === key);
-          el.setAttribute(
-            "aria-pressed",
-            String(f === key)
-          );
-        }
+      if (step === 0) {
+        return Math.round(value * 10) / 10;
       }
+
+      // Do not force loads below one step upward.
+      return Number((Math.round(value / step) * step).toFixed(2));
     }
 
-    function formulaSupportsReps(reps: number): boolean {
-      if (!Number.isInteger(reps) || reps < 1) return false;
-
-      if (formula === "brzycki") {
-        return 37 - reps > 0;
-      }
-
-      if (formula === "lander") {
-        return 101.3 - 2.67123 * reps > 0;
-      }
-
-      return true;
-    }
-
-    function formulaLabel(f: string) {
-      if (f === "epley") return "Epley";
-      if (f === "brzycki") return "Brzycki";
-      if (f === "lander") return "Lander";
-      return "Lombardi";
+    function hideResults() {
+      resultsEl?.setAttribute("hidden", "");
+      if (announcement) announcement.textContent = "";
     }
 
     function showError(message: string) {
-      if (resultBox) {
-        resultBox.classList.add("show");
+      if (errorEl) {
+        errorEl.textContent = message;
+        errorEl.removeAttribute("hidden");
       }
-
-      if (result1rm) {
-        result1rm.textContent = "—";
-      }
-
-      if (resultLabel) {
-        resultLabel.textContent = message;
-      }
-
-      if (resultTableBody) {
-        resultTableBody.innerHTML = "";
-      }
+      hideResults();
     }
 
-    if (calcBtn) {
-      calcBtn.addEventListener("click", () => {
-        if (!weightInput || !repsInput) return;
+    function clearError() {
+      errorEl?.setAttribute("hidden", "");
+      if (errorEl) errorEl.textContent = "";
+    }
 
-        const weight = Number(weightInput.value);
-        const reps = Number(repsInput.value);
+    function hasScientificNotation(input: HTMLInputElement | null): boolean {
+      return !!input && input.value.trim().toLowerCase().includes("e");
+    }
 
-        if (
-          !Number.isFinite(weight) ||
-          weight <= 0 ||
-          !Number.isInteger(reps) ||
-          reps < 1
-        ) {
-          showError(
-            "Please enter a valid weight and whole-number rep count."
-          );
-          return;
+    function syncCanonicalInput(input: HTMLInputElement | null) {
+      if (!input) return;
+
+      const raw = input.value.trim();
+      lastWritten.set(input, input.value);
+
+      if (raw === "" || input.validity.badInput) {
+        canonicalKg.set(input, null);
+        return;
+      }
+
+      const value = Number(raw);
+      canonicalKg.set(
+        input,
+        Number.isFinite(value) ? toKg(value) : null
+      );
+    }
+
+    function getCanonicalKg(input: HTMLInputElement | null): number | null {
+      if (!input) return null;
+      return canonicalKg.get(input) ?? null;
+    }
+
+    function platesPerSide(
+      total: number,
+      unitForPlates: Unit
+    ): {
+      plates: number[];
+      remainder: number;
+      loaded: number;
+      status: PlateStatus;
+    } {
+      const cfg = unitForPlates === "lb" ? PLATES_LB : PLATES_KG;
+
+      if (total < cfg.bar - PLATE_EPSILON) {
+        return {
+          plates: [],
+          remainder: 0,
+          loaded: 0,
+          status: "below",
+        };
+      }
+
+      if (Math.abs(total - cfg.bar) <= PLATE_EPSILON) {
+        return {
+          plates: [],
+          remainder: 0,
+          loaded: cfg.bar,
+          status: "bar",
+        };
+      }
+
+      let perSide = (total - cfg.bar) / 2;
+      const plates: number[] = [];
+
+      for (const plate of cfg.plates) {
+        while (perSide >= plate - PLATE_EPSILON) {
+          plates.push(plate);
+          perSide -= plate;
         }
+      }
 
-        if (!formulaSupportsReps(reps)) {
-          if (formula === "brzycki") {
-            showError(
-              "The Brzycki formula is only defined for 1–36 reps. Try Epley or Lombardi for this rep count."
-            );
-          } else if (formula === "lander") {
-            showError(
-              "The Lander formula is only defined for 1–37 reps. Try Epley or Lombardi for this rep count."
-            );
-          } else {
-            showError(
-              "Please enter a valid rep count for the selected formula."
-            );
-          }
+      const remainder = Math.round(perSide * 1000) / 1000;
+      const loaded =
+        cfg.bar + 2 * plates.reduce((sum, plate) => sum + plate, 0);
 
-          return;
-        }
+      return {
+        plates,
+        remainder,
+        loaded,
+        status: "loaded",
+      };
+    }
 
-        let oneRM = 0;
+    function formulaValue(
+      name: Exclude<Formula, "average">,
+      weight: number,
+      reps: number
+    ): number | null {
+      if (reps === 1) return weight;
 
-        if (reps === 1) {
-          oneRM = weight;
-        } else if (formula === "epley") {
-          oneRM = weight * (1 + reps / 30);
-        } else if (formula === "brzycki") {
-          oneRM = weight * 36 / (37 - reps);
-        } else if (formula === "lander") {
-          oneRM =
-            (100 * weight) /
-            (101.3 - 2.67123 * reps);
-        } else if (formula === "lombardi") {
-          oneRM =
-            weight * Math.pow(reps, 0.10);
-        }
+      let value: number;
 
-        if (!Number.isFinite(oneRM) || oneRM <= 0) {
-          showError(
-            "Unable to calculate a valid estimate from these inputs."
-          );
-          return;
-        }
+      if (name === "epley") {
+        value = weight * (1 + reps / 30);
+      } else if (name === "brzycki") {
+        const denominator = 37 - reps;
+        if (denominator <= 0) return null;
+        value = (weight * 36) / denominator;
+      } else if (name === "lander") {
+        const denominator = 101.3 - 2.67123 * reps;
+        if (denominator <= 0) return null;
+        value = (100 * weight) / denominator;
+      } else {
+        value = weight * Math.pow(reps, 0.1);
+      }
 
-        const rounded =
-          Math.round(oneRM * 10) / 10;
+      return Number.isFinite(value) && value > 0 ? value : null;
+    }
 
-        if (
-          !Number.isFinite(rounded) ||
-          rounded <= 0
-        ) {
-          showError(
-            "Unable to calculate a valid estimate from these inputs."
-          );
-          return;
-        }
+    function setUnit(next: Unit) {
+      if (next === unit) return;
 
-        if (result1rm) {
-          result1rm.textContent =
-            `${rounded} ${unit}`;
-        }
+      const hadResults =
+        !!resultsEl && !resultsEl.hasAttribute("hidden");
 
-        if (resultLabel) {
-          resultLabel.textContent =
-            `Estimated Deadlift Max (${formulaLabel(formula)} formula)`;
-        }
-
-        const percentages = [
-          95,
-          90,
-          85,
-          80,
-          75,
-          70,
-          65,
-          60
-        ];
-
-        const rows = percentages
-          .map((p) => {
-            const val =
-              Math.round(
-                rounded * (p / 100) * 10
-              ) / 10;
-
-            return `
-              <tr>
-                <td>${p}%</td>
-                <td>${val} ${unit}</td>
-              </tr>
-            `;
-          })
-          .join("");
-
-        if (resultTableBody) {
-          resultTableBody.innerHTML = rows;
-        }
-
-        if (resultBox) {
-          resultBox.classList.add("show");
+      // Sync only if the visible value was changed externally.
+      [weightEl, bodyweightEl].forEach((input) => {
+        if (input && lastWritten.get(input) !== input.value) {
+          syncCanonicalInput(input);
         }
       });
+
+      [weightEl, bodyweightEl].forEach((input) => {
+        if (!input) return;
+
+        const kg = getCanonicalKg(input);
+
+        if (kg !== null && kg > 0) {
+          input.value = String(
+            Number(fromKgFor(next, kg).toFixed(6))
+          );
+          lastWritten.set(input, input.value);
+        }
+      });
+
+      unit = next;
+
+      unitLbBtn?.classList.toggle("active", unit === "lb");
+      unitKgBtn?.classList.toggle("active", unit === "kg");
+      unitLbBtn?.setAttribute("aria-pressed", String(unit === "lb"));
+      unitKgBtn?.setAttribute("aria-pressed", String(unit === "kg"));
+
+      unitTexts.forEach((element) => {
+        element.textContent = unit;
+      });
+
+      clearError();
+      hideResults();
+
+      if (hadResults) calculate();
     }
+
+    function setFormula(next: Formula) {
+      if (next === formula) return;
+
+      formula = next;
+
+      (Object.keys(formulaButtons) as Formula[]).forEach((key) => {
+        const button = formulaButtons[key];
+        const active = key === formula;
+
+        button?.classList.toggle("active", active);
+        button?.setAttribute("aria-pressed", String(active));
+      });
+
+      if (resultsEl && !resultsEl.hasAttribute("hidden")) {
+        calculate();
+      }
+    }
+
+    function calculate() {
+      clearError();
+
+      const scientific = [
+        weightEl,
+        repsEl,
+        rirEl,
+        bodyweightEl,
+      ].some(hasScientificNotation);
+
+      if (scientific) {
+        return showError(
+          "Please enter numbers without scientific notation (for example, enter 100 instead of 1e2)."
+        );
+      }
+
+      if (
+        [weightEl, repsEl, rirEl, bodyweightEl].some(
+          (input) => input?.validity.badInput
+        )
+      ) {
+        return showError("Please enter valid numbers in all fields.");
+      }
+
+      [weightEl, bodyweightEl].forEach((input) => {
+        if (input && lastWritten.get(input) !== input.value) {
+          syncCanonicalInput(input);
+        }
+      });
+
+      const weightRaw = weightEl?.value.trim() ?? "";
+
+      if (weightRaw === "") {
+        return showError("Please enter the weight you lifted.");
+      }
+
+      const weightKg = getCanonicalKg(weightEl);
+
+      if (
+        weightKg === null ||
+        weightKg <= 0 ||
+        weightKg > MAX_INPUT_KG
+      ) {
+        const note = unit === "lb" ? ` (${MAX_INPUT_KG} kg)` : "";
+        return showError(
+          `Please enter a weight greater than 0 and no more than ${maxForUnit()} ${unit}${note}.`
+        );
+      }
+
+      const weight = fromKg(weightKg);
+
+      const repsRaw = repsEl?.value.trim() ?? "";
+
+      if (repsRaw === "") {
+        return showError("Please enter the reps you completed.");
+      }
+
+      const reps = Number(repsRaw);
+
+      if (!Number.isInteger(reps) || reps < 1 || reps > 30) {
+        return showError(
+          "Reps must be a whole number between 1 and 30."
+        );
+      }
+
+      const rirRaw = rirEl?.value.trim() ?? "";
+      let rir = 0;
+
+      if (rirRaw !== "") {
+        rir = Number(rirRaw);
+
+        if (!Number.isInteger(rir) || rir < 0 || rir > 10) {
+          return showError(
+            "RIR must be a whole number between 0 and 10, or left blank."
+          );
+        }
+      }
+
+      const effective = reps + rir;
+
+      if (effective > MAX_EFFECTIVE_REPS) {
+        return showError(
+          `Reps plus RIR must be ${MAX_EFFECTIVE_REPS} or fewer.`
+        );
+      }
+
+      const bodyweightRaw = bodyweightEl?.value.trim() ?? "";
+      let bodyweight: number | null = null;
+
+      if (bodyweightRaw !== "") {
+        const bodyweightKg = getCanonicalKg(bodyweightEl);
+
+        if (
+          bodyweightKg === null ||
+          bodyweightKg <= 0 ||
+          bodyweightKg > MAX_INPUT_KG
+        ) {
+          return showError(
+            "Bodyweight must be a number greater than 0, or left blank."
+          );
+        }
+
+        bodyweight = fromKg(bodyweightKg);
+      }
+
+      // One rep at RIR 0 is treated as a measured 1RM.
+      const isTrueMax = reps === 1 && rir === 0;
+
+      const values: Partial<
+        Record<Exclude<Formula, "average">, number>
+      > = {};
+
+      (
+        Object.keys(FORMULA_LABELS) as Array<
+          Exclude<Formula, "average">
+        >
+      ).forEach((name) => {
+        const value = isTrueMax
+          ? weight
+          : formulaValue(name, weight, effective);
+
+        if (value !== null && value !== undefined) {
+          values[name] = value;
+        }
+      });
+
+      const names = Object.keys(values) as Array<
+        Exclude<Formula, "average">
+      >;
+
+      if (names.length === 0) {
+        return showError(
+          "Could not estimate a valid 1RM with these inputs. Check reps and RIR."
+        );
+      }
+
+      const numbers = names.map((name) => values[name] as number);
+      const average =
+        numbers.reduce((sum, value) => sum + value, 0) /
+        numbers.length;
+
+      const min = Math.min(...numbers);
+      const max = Math.max(...numbers);
+      const spreadPct = ((max - min) / average) * 100;
+
+      const headline =
+        formula === "average"
+          ? average
+          : values[formula] ?? average;
+
+      const headlineLabel =
+        formula === "average"
+          ? `average of ${names.length} formulas`
+          : `${FORMULA_LABELS[formula as Exclude<Formula, "average">]} formula`;
+
+      const shownHeadline = roundLoad(headline);
+
+      if (resultLabel) {
+        resultLabel.textContent = isTrueMax
+          ? "Measured 1RM (1 rep at RIR 0)"
+          : `Estimated deadlift 1RM (${headlineLabel})`;
+      }
+
+      if (resultMain) {
+        resultMain.textContent = displayValue(shownHeadline);
+      }
+
+      if (resultUnit) {
+        resultUnit.textContent = unit;
+      }
+
+      if (resultSummary) {
+        resultSummary.textContent = isTrueMax
+          ? `${displayExact(weight)} ${unit} for 1 rep at RIR 0.`
+          : `${displayExact(weight)} ${unit} for ${reps} reps${rir > 0 ? ` + ${rir} RIR (${effective} effective)` : ""}.`;
+      }
+
+      if (resultAgreement) {
+        resultAgreement.textContent =
+          names.length > 1
+            ? `Formula spread ${spreadPct.toFixed(1)}% (${displayValue(min)}–${displayValue(max)} ${unit})`
+            : "";
+      }
+
+      if (resultRatio) {
+        resultRatio.textContent =
+          bodyweight !== null
+            ? `Estimate ÷ bodyweight: ${(headline / bodyweight).toFixed(2)}× bodyweight (informal reference)`
+            : "";
+      }
+
+      if (result90) {
+        result90.textContent =
+          `90% of estimate: ${displayValue(roundLoad(headline * 0.9))} ${unit} (a common programming reference)`;
+      }
+
+      // Explain whether the headline load can be loaded on the standard bar.
+      if (platesNote) {
+        const plateResult = platesPerSide(shownHeadline, unit);
+
+        if (plateResult.status === "below") {
+          platesNote.textContent =
+            `Target ${displayValue(shownHeadline)} ${unit} is below the standard ${unit === "lb" ? "45 lb" : "20 kg"} bar weight. It cannot be loaded on this standard bar.`;
+          platesNote.removeAttribute("hidden");
+        } else if (
+          roundingStep() > 0 &&
+          plateResult.status === "loaded" &&
+          plateResult.remainder > 0.001
+        ) {
+          platesNote.textContent =
+            `Target ${displayValue(shownHeadline)} ${unit} loads as ${displayValue(plateResult.loaded)} ${unit}. Standard plates leave ${plateResult.remainder.toFixed(2)} ${unit} per side unloaded.`;
+          platesNote.removeAttribute("hidden");
+        } else {
+          platesNote.setAttribute("hidden", "");
+        }
+      }
+
+      if (gapWarning) {
+        if (effective > GAP_THRESHOLD_REPS) {
+          gapWarning.textContent =
+            "Reynolds et al. (2006) advised against using more than 10 repetitions with linear equations to estimate 1RM. Their study tested the bench press and leg press, not the deadlift. Estimates from more than 10 effective reps should be treated cautiously.";
+          gapWarning.removeAttribute("hidden");
+        } else {
+          gapWarning.setAttribute("hidden", "");
+        }
+      }
+
+      if (tableFormulaBody) {
+        const rows = names.map((name) => {
+          const marker =
+            formula === name ? " <strong>(headline)</strong>" : "";
+
+          return `<tr><td>${FORMULA_LABELS[name]}${marker}</td><td>${displayExact(values[name] as number)} ${unit}</td></tr>`;
+        });
+
+        rows.push(
+          `<tr><td><strong>Arithmetic average</strong></td><td><strong>${displayExact(average)} ${unit}</strong></td></tr>`
+        );
+
+        tableFormulaBody.innerHTML = rows.join("");
+      }
+
+      if (tablePercentBody) {
+        tablePercentBody.innerHTML = PERCENTAGES.map((row) => {
+          const load = roundLoad(headline * (row.pct / 100));
+          const plateResult = platesPerSide(load, unit);
+
+          let plateText: string;
+
+          if (plateResult.status === "below") {
+            plateText = "below bar weight";
+          } else if (plateResult.status === "bar") {
+            plateText = "bar only";
+          } else {
+            plateText =
+              plateResult.plates.join(" + ") +
+              (plateResult.remainder > 0.001
+                ? ` (+${plateResult.remainder.toFixed(2)} unloaded)`
+                : "");
+          }
+
+          return `<tr><td>${row.pct}%</td><td>${displayValue(load)} ${unit}</td><td>~${row.reps}</td><td>${plateText}</td></tr>`;
+        }).join("");
+      }
+
+      if (announcement) {
+        announcement.textContent =
+          `Estimated deadlift 1RM: ${displayValue(shownHeadline)} ${unit}, ${headlineLabel}.`;
+      }
+
+      resultsEl?.removeAttribute("hidden");
+    }
+
+    unitLbBtn?.addEventListener("click", () => setUnit("lb"));
+    unitKgBtn?.addEventListener("click", () => setUnit("kg"));
+
+    (Object.keys(formulaButtons) as Formula[]).forEach((key) => {
+      formulaButtons[key]?.addEventListener("click", () => setFormula(key));
+    });
+
+    roundingEl?.addEventListener("change", () => {
+      if (resultsEl && !resultsEl.hasAttribute("hidden")) {
+        calculate();
+      }
+    });
+
+    [strapsEl, beltEl].forEach((element) => {
+      element?.addEventListener("change", () => {
+        if (resultsEl && !resultsEl.hasAttribute("hidden")) {
+          calculate();
+        }
+      });
+    });
+
+    form?.addEventListener("submit", (event) => {
+      event.preventDefault();
+      calculate();
+    });
+
+    [weightEl, repsEl, rirEl, bodyweightEl].forEach((input) => {
+      input?.addEventListener("input", () => {
+        if (input === weightEl || input === bodyweightEl) {
+          syncCanonicalInput(input);
+        }
+
+        clearError();
+        hideResults();
+      });
+    });
+
+    syncCanonicalInput(weightEl);
+    syncCanonicalInput(bodyweightEl);
+
+    unitTexts.forEach((element) => {
+      element.textContent = unit;
+    });
   </script>
 </Base>
