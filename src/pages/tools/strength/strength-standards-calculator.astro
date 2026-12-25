@@ -1,727 +1,1244 @@
 ---
-import Base from "../../../layouts/Base.astro";
-import RelatedTools from "../../../components/RelatedTools.astro";
+import Base from '../../../layouts/Base.astro';
+import RelatedTools from '../../../components/RelatedTools.astro';
 
-const pageUrl = "https://repmaths.com/tools/strength/strength-standards-calculator/";
+const canonical = 'https://repmaths.com/tools/strength/strength-standards-calculator/';
+const title = 'Strength Standards Calculator — 1RM Benchmarks (lb/kg)';
+const description =
+  'Compare your bench press, squat, deadlift and overhead press against five bodyweight-based strength tiers. Estimate your 1RM from a working set in kg or lb.';
 
-const breadcrumbItems = [
-  { name: "Home", href: "/" },
-  { name: "Tools", href: "/tools/" },
-  { name: "1RM & Strength", href: "/tools/strength/" },
-  { name: "Strength Standards Calculator" },
+const breadcrumbs = [
+  { name: 'Home', href: '/' },
+  { name: 'Tools', href: '/tools/' },
+  { name: 'Strength', href: '/tools/strength/' },
+  { name: 'Strength Standards Calculator' },
 ];
 
-const referenceStandards = {
-  male: {
-    bench: [
-      { label: "Beginner", ratio: 0.50 },
-      { label: "Novice", ratio: 0.75 },
-      { label: "Intermediate", ratio: 1.00 },
-      { label: "Advanced", ratio: 1.25 },
-      { label: "Elite", ratio: 1.50 },
-    ],
-    squat: [
-      { label: "Beginner", ratio: 0.75 },
-      { label: "Novice", ratio: 1.00 },
-      { label: "Intermediate", ratio: 1.25 },
-      { label: "Advanced", ratio: 1.50 },
-      { label: "Elite", ratio: 1.75 },
-    ],
-    deadlift: [
-      { label: "Beginner", ratio: 1.00 },
-      { label: "Novice", ratio: 1.25 },
-      { label: "Intermediate", ratio: 1.50 },
-      { label: "Advanced", ratio: 1.75 },
-      { label: "Elite", ratio: 2.00 },
-    ],
-    ohp: [
-      { label: "Beginner", ratio: 0.30 },
-      { label: "Novice", ratio: 0.50 },
-      { label: "Intermediate", ratio: 0.65 },
-      { label: "Advanced", ratio: 0.80 },
-      { label: "Elite", ratio: 1.00 },
-    ],
-  },
-  female: {
-    bench: [
-      { label: "Beginner", ratio: 0.30 },
-      { label: "Novice", ratio: 0.50 },
-      { label: "Intermediate", ratio: 0.75 },
-      { label: "Advanced", ratio: 1.00 },
-      { label: "Elite", ratio: 1.25 },
-    ],
-    squat: [
-      { label: "Beginner", ratio: 0.50 },
-      { label: "Novice", ratio: 0.75 },
-      { label: "Intermediate", ratio: 1.00 },
-      { label: "Advanced", ratio: 1.25 },
-      { label: "Elite", ratio: 1.50 },
-    ],
-    deadlift: [
-      { label: "Beginner", ratio: 0.75 },
-      { label: "Novice", ratio: 1.00 },
-      { label: "Intermediate", ratio: 1.25 },
-      { label: "Advanced", ratio: 1.50 },
-      { label: "Elite", ratio: 1.75 },
-    ],
-    ohp: [
-      { label: "Beginner", ratio: 0.20 },
-      { label: "Novice", ratio: 0.30 },
-      { label: "Intermediate", ratio: 0.45 },
-      { label: "Advanced", ratio: 0.60 },
-      { label: "Elite", ratio: 0.75 },
-    ],
-  },
-};
-
-const faqItems = [
+const faqs = [
   {
-    question: "What is considered a 'good' strength standard for natural lifters?",
-    answer: "An 'Intermediate' level—typically a 1.25x bodyweight bench, 1.5x squat, and 2.0x deadlift for men—represents a dedicated natural trainee with 1 to 2 years of consistent progressive overload. Hitting these marks indicates a solid foundation of general strength."
+    question: 'What is a good strength standard for my bodyweight?',
+    answer:
+      'Using RepMaths bodyweight ratios, an Intermediate male is roughly 1.00× bench, 1.25× squat, 1.50× deadlift and 0.65× overhead press. An Intermediate female is roughly 0.75× bench, 1.00× squat, 1.25× deadlift and 0.45× OHP. These are general-lifter benchmarks. Competitive powerlifting norms differ because they use drug-tested, competition-verified data and strict judging.',
   },
   {
-    question: "Does body weight affect relative strength standards?",
-    answer: "Yes. Due to allometric scaling (the square-cube law), lighter lifters naturally tend to have higher strength-to-bodyweight ratios than heavier lifters. This is why a 150 lb lifter might achieve a 1.5x bodyweight bench press more easily than a 250 lb lifter."
+    question: 'What is a good deadlift-to-bodyweight ratio?',
+    answer:
+      'In the RepMaths bodyweight-ratio model, Intermediate deadlift is 1.50× bodyweight for men and 1.25× for women, and Advanced is 1.75× for men and 1.50× for women. Elite starts at 2.00× for men and 1.75× for women. Stance (conventional or sumo), bar type and grip equipment can change what you lift, so track your ratio under consistent conditions.',
   },
   {
-    question: "What are the five main strength standard classifications?",
-    answer: "The five common categories are Beginner (just starting to learn the movement), Novice (under 1 year of consistent training), Intermediate (1-2 years of structured lifting), Advanced (multiple years of dedicated programming), and Elite (competitive level strength)."
+    question: 'Do I need to test a true 1RM to check my strength level?',
+    answer:
+      'No. Enter a recent hard working set, ideally 3–8 reps taken close to failure. The calculator estimates your 1RM using the Epley formula. For sets above 10 reps, estimates carry higher uncertainty, so the calculator shows a practical caution to use a lower rep count.',
   },
   {
-    question: "Should strength standards be based on bodyweight?",
-    answer: "Bodyweight is highly useful for contextualizing strength because the same absolute weight on the bar represents a vastly different relative load for people of different sizes. However, bodyweight ratios do not capture every mechanical factor like height or limb length."
+    question: 'Why do different strength standards websites give different levels for the same lift?',
+    answer:
+      'Because they measure different populations. Crowdsourced gym logs, drug-tested competition databases and simple bodyweight-ratio tables describe different lifters. The same lift can grade differently depending on which population a site describes, so check the source of a number before comparing.',
   },
   {
-    question: "Can I use an estimated 1RM instead of a tested 1RM?",
-    answer: "Yes. An estimated 1RM calculated from a recent submaximal set (e.g., a heavy set of 3 or 5 reps) is perfectly fine to use. While it introduces slight mathematical uncertainty, it is often safer and more practical than testing a true 1-rep max."
+    question: 'Why do bodyweight ratios favor lighter lifters?',
+    answer:
+      'One common argument is that strength relates more closely to muscle cross-sectional area, while bodyweight relates more closely to volume. A simple 1RM ÷ bodyweight ratio can therefore make lighter lifters look relatively stronger. Body-size normalisation research recommends allometric scaling as an alternative to simple ratios when comparing lifters of different sizes (Jaric, 2002; Jaric et al., 2005). A 2026 allometric analysis of elite powerlifting also examined performance limits and sex differences (Montenegro et al., 2026).',
   },
   {
-    question: "Are strength standards the same as powerlifting standards?",
-    answer: "Not necessarily. Competition standards include specific rules for technique, commands, depth, pauses, and equipment (like suits or wraps). A general bodyweight-ratio calculator serves as a personal training benchmark, not a replacement for federation-specific rules."
-  }
+    question: 'How does age affect strength standards?',
+    answer:
+      'Bodyweight-ratio tables do not age-adjust. van den Hoek et al. (2024) analysed 809,986 unequipped, drug-tested powerlifting competition entries and found that relative strength peaks between 18 and 35 years, then generally declines with age, for the squat, bench press and deadlift in both men and women. Keep that trend in mind when you read age-blind ratio tables.',
+  },
+  {
+    question: 'How does age affect bench press strength standards?',
+    answer:
+      'RepMaths bench press ratios are not age-adjusted, but competition data shows a clear decline with age. In van den Hoek et al. (2024), 90th-percentile unequipped, drug-tested bench press ratios fell from 1.95× bodyweight at ages 18–35 to 1.31× at 80+ for men, and from 1.35× to 0.92× for women. These are judged competition figures rather than general gym averages, so treat them as directional age context.',
+  },
+  {
+    question: 'Does being Intermediate on bench press mean I am Intermediate on all lifts?',
+    answer:
+      'No. Each lift is graded separately. It is common to be Advanced on squat and Novice on overhead press, and that spread helps you identify weak points.',
+  },
+  {
+    question: 'Are strength standards the same as official powerlifting competition standards?',
+    answer:
+      'No. Competition lifts follow strict IPF depth, pause commands and weigh-in rules. RepMaths ratios are personal training benchmarks for general lifters, not competition legality standards.',
+  },
+  {
+    question: 'How is estimated 1RM calculated from reps?',
+    answer:
+      'We use the Epley formula: 1RM ≈ weight × (1 + reps ÷ 30). For sets of 1–10 reps this gives a practical starting estimate, though accuracy varies by exercise, rep count and individual. For 11+ reps, prediction uncertainty increases, so the calculator displays a caution.',
+  },
+  {
+    question: 'What is a good beginner strength standard?',
+    answer:
+      'For a male beginner, roughly 0.50× bodyweight bench, 0.75× squat, 1.00× deadlift and 0.30× OHP. For a female beginner, roughly 0.30× bench, 0.50× squat, 0.75× deadlift and 0.20× OHP. The scale is the same, so use the calculator to place yourself precisely.',
+  },
+  {
+    question: 'How do I move up a strength level?',
+    answer:
+      'Progressive overload is the main driver: gradually add weight or reps over time while recovering adequately between sessions. Consistent training, adequate sleep and enough weekly volume in each lift matter more than any single strategy.',
+  },
+  {
+    question: 'Does the calculator work for both kg and lb?',
+    answer:
+      'Yes. Toggle the unit switch and enter your bodyweight and lift in kilograms or pounds. Internal calculations use kilograms, so results stay consistent across both units.',
+  },
+  {
+    question: 'Can this calculator show my strength percentile?',
+    answer:
+      'No. RepMaths uses five broad tiers (Beginner to Elite) rather than precise percentiles. The tiers are internally defined training benchmarks, not population percentiles. Percentile data comes from normative studies of drug-tested competition entries, such as van den Hoek et al. (2024), and describes a much stronger and narrower population than general gym lifters.',
+  },
+  {
+    question: 'What sources inform the strength standards page?',
+    answer:
+      'RepMaths tier thresholds are independently defined training benchmarks for bodyweight-ratio tracking. They are not population percentiles or official competition classifications. Published studies by van den Hoek et al. (2024, 2026), Jaric (2002, 2005), Montenegro et al. (2026) and Vanderburgh & Batterham (1999), plus the IPF Technical Rules, are cited for age trends, body-size scaling and competition context. These cited studies provide background, not validation of the exact tier cutoffs. Full citations are in the references section.',
+  },
 ];
 
-const applicationSchema = {
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "@id": `${pageUrl}#app`,
-  name: "Strength Standards Calculator",
-  url: pageUrl,
-  applicationCategory: "HealthApplication",
-  applicationSubCategory: "Fitness Calculator",
-  operatingSystem: "Any",
-  browserRequirements: "Requires JavaScript",
+const appSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  '@id': `${canonical}#webapp`,
+  name: 'Strength Standards Calculator',
+  alternateName: [
+    'Relative Strength Calculator',
+    'Strength Standards & Level Calculator',
+  ],
+  url: canonical,
+  applicationCategory: 'HealthApplication',
+  operatingSystem: 'Any',
+  browserRequirements: 'Requires JavaScript',
+  inLanguage: 'en',
   isAccessibleForFree: true,
-  offers: {
-    "@type": "Offer",
-    price: "0",
-    priceCurrency: "USD",
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+  featureList: [
+    '1RM or working-set (reps) input',
+    'Bench press, squat, deadlift, and overhead press',
+    'Beginner to Elite 5-tier strength levels',
+    'Bodyweight ratio and next-tier gap calculation',
+    'Kilograms (kg) and pounds (lb) support',
+  ],
+  publisher: {
+    '@type': 'Organization',
+    name: 'RepMaths',
+    url: 'https://repmaths.com/',
   },
-  description:
-    "Free strength standards calculator for comparing bench press, squat, deadlift, and overhead press 1RM with bodyweight-based reference benchmarks for male and female lifters.",
-};
-
-const webpageSchema = {
-  "@context": "https://schema.org",
-  "@type": "WebPage",
-  "@id": `${pageUrl}#webpage`,
-  url: pageUrl,
-  name: "Strength Standards Calculator — Bench, Squat, Deadlift & OHP",
-  description:
-    "Free strength standards calculator for bench press, squat, deadlift, and overhead press. Compare your 1RM with bodyweight-based reference standards in lb or kg.",
-  inLanguage: "en",
   isPartOf: {
-    "@id": "https://repmaths.com/#website",
+    '@type': 'WebSite',
+    name: 'RepMaths',
+    url: 'https://repmaths.com/',
   },
-  about: {
-    "@type": "Thing",
-    name: "Strength standards",
-  },
-  mainEntity: {
-    "@id": `${pageUrl}#app`,
-  }
 };
 
-const faqSchema = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": faqItems.map(faq => ({
-    "@type": "Question",
-    "name": faq.question,
-    "acceptedAnswer": {
-      "@type": "Answer",
-      "text": faq.answer
-    }
-  }))
-};
+const jsonLdSafe = (obj: unknown) => JSON.stringify(obj).replace(/</g, '\\u003c');
 ---
 
 <Base
-  title="Strength Standards Calculator — Bench, Squat, Deadlift & OHP"
-  description="Free strength standards calculator for bench press, squat, deadlift, and overhead press. Compare your 1RM with bodyweight-based reference standards for male and female lifters in lb or kg."
-  breadcrumbs={breadcrumbItems}
+  title={title}
+  description={description}
+  breadcrumbs={breadcrumbs}
+  faqs={faqs}
 >
-  <script type="application/ld+json" set:html={JSON.stringify(applicationSchema)} />
-  <script type="application/ld+json" set:html={JSON.stringify(webpageSchema)} />
-  <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  <script
+    type="application/ld+json"
+    is:inline
+    set:html={jsonLdSafe(appSchema)}
+  />
 
-  <section class="hero">
-    <h1>Strength Standards Calculator</h1>
-    <p>
-      Compare your <strong>bench press, squat, deadlift, or overhead press 1RM</strong>
-      with bodyweight-based strength standards. Enter your bodyweight and lift,
-      choose your sex and unit, and discover your current reference level in pounds (lb) or kilograms (kg).
-    </p>
-  </section>
+  <div class="tool-page">
+    <header class="page-header">
+      <p class="eyebrow">Strength Training</p>
+      <h1>Strength Standards Calculator</h1>
+      <p class="lead">
+        Check your strength level (Beginner → Elite) on bench press, squat, deadlift and overhead press. Enter a true 1RM or a recent working set — kg and lb both supported.
+      </p>
+    </header>
 
-  <section class="calc-card" aria-labelledby="calculator-heading">
-    <h2 id="calculator-heading" class="sr-only">Calculate Your Strength Level</h2>
+    <aside class="quick-answer" aria-label="Strength standards quick answer">
+      <p>
+        <strong>Quick answer:</strong> Enter your bodyweight, choose your lift, and enter either a 1RM or a recent working set (weight × reps). The calculator estimates your 1RM using the Epley formula, divides by bodyweight, and places you from <strong>Beginner to Elite</strong> in kg or lb.
+      </p>
+    </aside>
 
-    <div class="field" role="group" aria-labelledby="sex-label">
-      <label id="sex-label">Sex</label>
-      <div class="unit-toggle" role="group" aria-label="Sex">
-        <button type="button" class="unit-btn active" data-sex="male" aria-pressed="true">
-          Male
-        </button>
-        <button type="button" class="unit-btn" data-sex="female" aria-pressed="false">
-          Female
-        </button>
+    <section class="calculator-card" id="calculator" aria-labelledby="calculator-heading">
+      <h2 id="calculator-heading">Calculate Your Strength Level</h2>
+      <form id="ssForm" novalidate>
+        <div class="field-row">
+          <div class="field">
+            <span class="field-label" id="unit-group-label">Units</span>
+            <div class="unit-toggle" role="group" aria-labelledby="unit-group-label">
+              <button type="button" data-unit="kg" class="unit-btn is-active" aria-pressed="true">Kilograms (kg)</button>
+              <button type="button" data-unit="lb" class="unit-btn" aria-pressed="false">Pounds (lb)</button>
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-label" id="sex-group-label">Sex</span>
+            <div class="unit-toggle" role="group" aria-labelledby="sex-group-label">
+              <button type="button" data-sex="male" class="unit-btn is-active" aria-pressed="true">Male</button>
+              <button type="button" data-sex="female" class="unit-btn" aria-pressed="false">Female</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="exercise">Lift</label>
+            <select id="exercise" name="exercise">
+              <option value="bench">Bench Press</option>
+              <option value="squat">Squat</option>
+              <option value="deadlift">Deadlift</option>
+              <option value="ohp">Overhead Press</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="bodyweight">Bodyweight (<span class="unit-label">kg</span>)</label>
+            <input
+              id="bodyweight"
+              name="bodyweight"
+              type="number"
+              inputmode="decimal"
+              min="30"
+              max="350"
+              step="0.1"
+              placeholder="80"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="weight">Lift weight (<span class="unit-label">kg</span>)</label>
+            <input
+              id="weight"
+              name="weight"
+              type="number"
+              inputmode="decimal"
+              min="1"
+              max="600"
+              step="0.1"
+              placeholder="60"
+              autocomplete="off"
+            />
+          </div>
+          <div class="field">
+            <label for="reps">Reps <span class="hint">(1 = true 1RM)</span></label>
+            <input
+              id="reps"
+              name="reps"
+              type="number"
+              inputmode="numeric"
+              step="1"
+              min="1"
+              max="15"
+              value="1"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn-primary">Calculate Strength Level</button>
+          <button type="button" id="resetBtn" class="btn-ghost">Reset</button>
+        </div>
+        <p id="errorMsg" class="error" role="alert" aria-live="polite"></p>
+        <p id="repsWarn" class="warn" role="status" aria-live="polite"></p>
+      </form>
+
+      <div id="result" class="result" hidden aria-live="polite">
+        <div class="result-head">
+          <div>
+            <p class="result-kicker">Your level</p>
+            <p id="levelText" class="result-level">—</p>
+            <p id="liftLabel" class="result-lift"></p>
+          </div>
+          <div class="result-1rm">
+            <p class="result-kicker">Estimated 1RM</p>
+            <p id="oneRmText" class="result-value">—</p>
+            <p id="ratioText" class="result-sub">—</p>
+          </div>
+        </div>
+
+        <div class="progress" aria-hidden="true">
+          <div class="progress-track">
+            <div id="progressFill" class="progress-fill"></div>
+          </div>
+          <div class="progress-marker-wrap">
+            <div id="progressMarker" class="progress-marker" style="left:0%"></div>
+          </div>
+          <div class="progress-labels">
+            <span>Beginner</span><span>Novice</span><span>Interm.</span><span>Advanced</span><span>Elite</span>
+          </div>
+        </div>
+
+        <div id="nextTarget" class="next-target"></div>
+
+        <div class="targets-section">
+          <h3 class="targets-title">Your 5-tier targets for this lift</h3>
+          <div class="table-wrap" role="region" aria-label="Personal 5-tier strength targets" tabindex="0">
+            <table class="targets-table">
+              <caption>Personal 1RM targets by strength level for your bodyweight</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Tier</th>
+                  <th scope="col">Target 1RM</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody id="targetsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="dynamicCtas" class="dynamic-ctas"></div>
       </div>
-    </div>
 
-    <div class="field" role="group" aria-labelledby="unit-label">
-      <label id="unit-label">Weight Unit</label>
-      <div class="unit-toggle" role="group" aria-label="Weight unit">
-        <button type="button" class="unit-btn active" data-unit="lb" aria-pressed="true">
-          lb
-        </button>
-        <button type="button" class="unit-btn" data-unit="kg" aria-pressed="false">
-          kg
-        </button>
-      </div>
-    </div>
+      <p class="calculator-note">
+        Benchmarks are training reference ratios, not population percentiles, official competition standards or medical advice.
+      </p>
+    </section>
 
-    <div class="field">
-      <label for="bodyweight">Body Weight</label>
-      <input
-        id="bodyweight"
-        name="bodyweight"
-        type="number"
-        inputmode="decimal"
-        min="66"
-        max="660"
-        step="0.1"
-        placeholder="e.g. 180"
-        autocomplete="off"
-      />
-    </div>
-
-    <div class="field">
-      <label for="exercise">Exercise</label>
-      <select id="exercise" name="exercise">
-        <option value="bench">Bench Press</option>
-        <option value="squat">Back Squat</option>
-        <option value="deadlift">Deadlift</option>
-        <option value="ohp">Overhead Press</option>
-      </select>
-    </div>
-
-    <div class="field">
-      <label for="one-rm">1RM (One Rep Max)</label>
-      <input
-        id="one-rm"
-        name="one-rm"
-        type="number"
-        inputmode="decimal"
-        min="1"
-        step="0.1"
-        placeholder="e.g. 225"
-        autocomplete="off"
-      />
-    </div>
-
-    <div id="calc-error" class="calc-error" role="alert" aria-live="assertive" aria-atomic="true" hidden></div>
-
-    <button type="button" id="calculate" class="btn-primary">
-      Calculate Strength Standard
-    </button>
-
-    <div id="result" class="result-box" hidden aria-live="polite" aria-atomic="true">
-      <div class="big-number" id="result-level">–</div>
-      <div class="label">Reference Strength Level</div>
-
-      <p id="result-summary" style="margin-top: 14px; font-size: 1.05rem; font-weight: 600;"></p>
-      
-      <div id="result-table-wrap" style="margin-top: 18px;"></div>
-      
-      <div id="next-level" class="lifter-note" style="margin-top: 20px;"></div>
-
-      <div class="result-actions" style="margin-top: 24px;">
-        <a href="/tools/strength/1rm-percentage-calculator/" class="btn-primary">
-          Calculate 1RM Percentages
-        </a>
-        <a href="/tools/equipment/plate-calculator/" class="btn-primary">
-          Load the Bar
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <article class="article-section">
-    <h2>Understanding Bodyweight Reference Benchmarks</h2>
-    <p>
-      Strength standards are reference points used to compare a lifter's performance with bodyweight-adjusted benchmarks. Instead of looking purely at the absolute weight on the barbell, these standards evaluate performance based on your biological sex, specific exercise, and mass.
-    </p>
-    <p>
-      RepMaths uses separate reference models for male and female lifters across five descriptive levels: <strong>Beginner, Novice, Intermediate, Advanced, and Elite</strong>. These levels serve as highly practical training targets and reality checks, rather than universal population percentiles or strict medical assessments.
-    </p>
-  </article>
-
-  <article class="article-section">
-    <h2>The Science of Relative Strength</h2>
-    <p>
-      Bodyweight matters immensely in strength sports because the same absolute lift represents a vastly different relative effort for people of varying sizes. For example, a 100 kg (225 lb) bench press represents a significantly higher relative strength ratio for someone weighing 65 kg than for someone weighing 110 kg.
-    </p>
-    <p>The calculator evaluates your capability using this foundational formula:</p>
-    <p>
-      <code>Relative Strength = 1RM ÷ Bodyweight</code>
-    </p>
-    <p>
-      Your calculated ratio is then mapped against our exercise-specific reference thresholds to determine your current training bracket.
-    </p>
-  </article>
-
-  <article class="article-section">
-    <h2>Using the Reference Ratios (By Lift)</h2>
-    
-    <h3>Bench Press & Overhead Press</h3>
-    <p>
-      Upper body pressing standards are highly sensitive to bodyweight and sex. Because upper body musculature differs significantly between males and females, the reference thresholds for the bench press and strict overhead press scale differently than lower body movements. Treat these as baseline performance metrics for upper-body pushing power.
-    </p>
-
-    <h3>Back Squat & Deadlift</h3>
-    <p>
-      Squat and deadlift standards evaluate lower body and posterior chain strength. Differences in squat depth (parallel vs. full depth), bar position (high-bar vs. low-bar), and deadlift stance (conventional vs. sumo) can heavily influence how your lift compares with a standardized reference value. For the most accurate long-term tracking, ensure your technique remains consistent.
-    </p>
-  </article>
-
-  <article class="article-section">
-    <h2>Strength Standards Chart (1RM ÷ Bodyweight)</h2>
-    <p>
-      Below are the exact bodyweight-ratio thresholds used by the RepMaths engine. Multiply your bodyweight by the ratio shown to find the required 1RM for each level.
-    </p>
-
-    <h3>Male Strength Standards</h3>
-    <div class="reference-table-wrap">
-      <table class="result-table standards-chart">
-        <caption class="sr-only">Male strength standards by exercise and level</caption>
-        <thead>
-          <tr>
-            <th scope="col">Level</th>
-            <th scope="col">Bench Press</th>
-            <th scope="col">Squat</th>
-            <th scope="col">Deadlift</th>
-            <th scope="col">OHP</th>
-          </tr>
-        </thead>
-        <tbody>
-          {referenceStandards.male.bench.map((row, i) => (
-            <tr>
-              <td>{row.label}</td>
-              <td>{row.ratio.toFixed(2)}×</td>
-              <td>{referenceStandards.male.squat[i].ratio.toFixed(2)}×</td>
-              <td>{referenceStandards.male.deadlift[i].ratio.toFixed(2)}×</td>
-              <td>{referenceStandards.male.ohp[i].ratio.toFixed(2)}×</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-
-    <h3>Female Strength Standards</h3>
-    <div class="reference-table-wrap">
-      <table class="result-table standards-chart">
-        <caption class="sr-only">Female strength standards by exercise and level</caption>
-        <thead>
-          <tr>
-            <th scope="col">Level</th>
-            <th scope="col">Bench Press</th>
-            <th scope="col">Squat</th>
-            <th scope="col">Deadlift</th>
-            <th scope="col">OHP</th>
-          </tr>
-        </thead>
-        <tbody>
-          {referenceStandards.female.bench.map((row, i) => (
-            <tr>
-              <td>{row.label}</td>
-              <td>{row.ratio.toFixed(2)}×</td>
-              <td>{referenceStandards.female.squat[i].ratio.toFixed(2)}×</td>
-              <td>{referenceStandards.female.deadlift[i].ratio.toFixed(2)}×</td>
-              <td>{referenceStandards.female.ohp[i].ratio.toFixed(2)}×</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  </article>
-
-  <article class="article-section">
-    <h2>Datasets and Coaching Observations</h2>
-    <p>
-      It is normal for strength standards to differ slightly depending on where you look. This variation exists because different systems utilize different foundational datasets. Some frameworks are built entirely on crowdsourced community logs (which can sometimes be inflated), while others are built on decades of strict clinical coaching observations and athletic testing.
-    </p>
-    <p>
-      Your individual placement on these charts can also be affected by genetic limb proportions, training experience, equipment (like belts and knee sleeves), and whether the 1RM was measured in a commercial gym or under strict competition judging criteria.
-    </p>
-  </article>
-
-  <article class="article-section">
-    <h2>Applying Your Results to Your Training</h2>
-    <p>
-      Use your resulting level as a baseline metric to inform your programming, rather than a final rigid destination. Tracking your own progressive overload over time is universally more beneficial than comparing yourself exclusively to others.
-    </p>
-    <p>
-      Once you know your current level, you can utilize the 
-      <a href="/tools/strength/1rm-percentage-calculator/">1RM Percentage Calculator</a> 
-      to structure your next training block, or use the 
-      <a href="/tools/training/training-max-calculator/">Training Max Calculator</a> 
-      to establish a safe, submaximal starting point for programs like 5/3/1.
-    </p>
-  </article>
-
-  <article class="article-section">
-    <h2>Sources &amp; Academic Reference</h2>
-    <ul>
-      <li>
-        Rippetoe, M., & Kilgore, L. (2006). <em>Practical Programming for Strength Training</em>. (Foundational definitions of Novice to Elite lifter classifications).
-      </li>
-      <li>
-        <a href="https://strengthlevel.com/strength-standards" target="_blank" rel="noopener noreferrer">
-          Strength Level — Crowdsourced Community Strength Standards
-        </a>
-      </li>
-      <li>
-        <a href="https://www.powerlifting.sport/rules/codes/info" target="_blank" rel="noopener noreferrer">
-          International Powerlifting Federation (IPF) Technical Rules
-        </a>
-      </li>
-    </ul>
-    <p style="color:var(--text-muted); font-size:0.85rem; margin-top:12px;">
-      External systems are provided for comparison of methodology. RepMaths utilizes its own streamlined relative ratio reference model to ensure highly consistent, bodyweight-scaled goal setting.
-    </p>
-  </article>
-
-  <article class="article-section">
-    <h2>Frequently Asked Questions</h2>
-    {faqItems.map((faq) => (
-      <div class="faq-item">
-        <h3>{faq.question}</h3>
-        <p>{faq.answer}</p>
-      </div>
-    ))}
-  </article>
-
-  <RelatedTools currentToolId="strength-standards-calculator" />
-
-  <style>
-    .sr-only {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
-    }
-
-    .calc-error {
-      margin: 1rem 0;
-      padding: 0.85rem 1rem;
-      border: 1px solid #d33;
-      border-radius: 8px;
-      background: rgba(255, 91, 46, 0.08);
-      color: #ff9b82;
-    }
-
-    .reference-table-wrap {
-      width: 100%;
-      overflow-x: auto;
-      margin-top: 1rem;
-    }
-
-    .standards-chart {
-      margin-bottom: 1.5rem;
-    }
-    
-    .current-level {
-      font-weight: 700;
-      background-color: rgba(255, 91, 46, 0.08);
-      color: var(--accent);
-    }
-    
-    .lifter-note {
-      padding: 14px;
-      border-left: 3px solid var(--accent);
-      background: var(--surface-2);
-      border-radius: 8px;
-      line-height: 1.55;
-      font-size: 0.95rem;
-    }
-  </style>
-
-  <script define:vars={{ referenceStandards }}>
-    const standards = referenceStandards;
-
-    const exerciseNames = {
-      bench: "Bench Press",
-      squat: "Back Squat",
-      deadlift: "Deadlift",
-      ohp: "Overhead Press",
-    };
-
-    let sex = "male";
-    let unit = "lb";
-    const LB_PER_KG = 2.2046226218;
-
-    const sexButtons = document.querySelectorAll("[data-sex]");
-    const unitButtons = document.querySelectorAll("[data-unit]");
-
-    const bodyweightInput = document.querySelector("#bodyweight");
-    const oneRmInput = document.querySelector("#one-rm");
-    const exerciseInput = document.querySelector("#exercise");
-    const calculateButton = document.querySelector("#calculate");
-
-    const resultBox = document.querySelector("#result");
-    const resultLevel = document.querySelector("#result-level");
-    const resultSummary = document.querySelector("#result-summary");
-    const resultTableWrap = document.querySelector("#result-table-wrap");
-    const nextLevel = document.querySelector("#next-level");
-    const errorBox = document.querySelector("#calc-error");
-
-    function showError(message) {
-      if (!errorBox) return;
-      errorBox.textContent = message;
-      errorBox.hidden = false;
-    }
-
-    function clearError() {
-      if (!errorBox) return;
-      errorBox.textContent = "";
-      errorBox.hidden = true;
-    }
-
-    function invalidateResult() {
-      if (!resultBox) return;
-      resultBox.classList.remove("show");
-      setTimeout(() => { resultBox.hidden = true; }, 300);
-    }
-
-    function updateToggleButtons(buttons, activeValue, attribute) {
-      buttons.forEach((button) => {
-        const isActive = button.getAttribute(attribute) === activeValue;
-        button.classList.toggle("active", isActive);
-        button.setAttribute("aria-pressed", String(isActive));
-      });
-    }
-
-    function updateWeightPlaceholder() {
-      if (!bodyweightInput || !oneRmInput) return;
-      if (unit === "kg") {
-        bodyweightInput.placeholder = "e.g. 82.5";
-        oneRmInput.placeholder = "e.g. 100";
-      } else {
-        bodyweightInput.placeholder = "e.g. 180";
-        oneRmInput.placeholder = "e.g. 225";
-      }
-    }
-
-    function toKg(weight) {
-      return unit === "kg" ? weight : weight / LB_PER_KG;
-    }
-
-    function formatNumber(value) {
-      return Number(value).toFixed(2).replace(/\.00$/, "");
-    }
-
-    function formatWeight(value) {
-      let rounded;
-      if (unit === "lb") {
-        rounded = Math.round(value / 2.5) * 2.5;
-      } else {
-        rounded = Math.round(value * 2) / 2;
-      }
-      return `${Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1)} ${unit}`;
-    }
-
-    function getStrengthLevel(ratio, exerciseStandards) {
-      let current = exerciseStandards[0];
-      for (let i = 0; i < exerciseStandards.length; i += 1) {
-        if (ratio >= exerciseStandards[i].ratio) {
-          current = exerciseStandards[i];
-        } else {
-          break;
-        }
-      }
-      return current;
-    }
-
-    function getNextLevel(currentLevel, exerciseStandards) {
-      const currentIndex = exerciseStandards.findIndex(
-        (item) => item.label === currentLevel.label
-      );
-      if (currentIndex === -1 || currentIndex >= exerciseStandards.length - 1) {
-        return null;
-      }
-      return exerciseStandards[currentIndex + 1];
-    }
-
-    function calculateStrength() {
-      clearError();
-
-      const bodyweight = Number(bodyweightInput?.value);
-      const oneRm = Number(oneRmInput?.value);
-      const exercise = exerciseInput?.value;
-
-      if (!Number.isFinite(bodyweight) || bodyweight <= 0) {
-        invalidateResult();
-        showError("Please enter a valid body weight.");
-        return;
-      }
-
-      const bodyweightKg = toKg(bodyweight);
-      if (bodyweightKg < 30 || bodyweightKg > 350) {
-        invalidateResult();
-        showError("Please enter a body weight between 30 and 350 kg (66-770 lbs).");
-        return;
-      }
-
-      if (!Number.isFinite(oneRm) || oneRm <= 0) {
-        invalidateResult();
-        showError("Please enter a valid 1RM.");
-        return;
-      }
-
-      if (!exercise || !standards[sex] || !standards[sex][exercise]) {
-        invalidateResult();
-        showError("Please select a valid exercise.");
-        return;
-      }
-
-      const ratio = oneRm / bodyweight;
-      const exerciseStandards = standards[sex][exercise];
-      const currentLevel = getStrengthLevel(ratio, exerciseStandards);
-      const next = getNextLevel(currentLevel, exerciseStandards);
-      const exerciseName = exerciseNames[exercise];
-
-      const isBelowBeginner = ratio < exerciseStandards[0].ratio;
-      const levelDisplay = isBelowBeginner ? "Below Beginner" : currentLevel.label;
-
-      if (resultLevel) {
-        resultLevel.textContent = levelDisplay;
-      }
-
-      resultSummary.textContent =
-        `Your relative strength is ${formatNumber(ratio)}× bodyweight. ` +
-        `Your ${exerciseName} 1RM of ${formatWeight(oneRm)} falls within the ${levelDisplay} reference band.`;
-
-      let tableHtml = `
-        <table class="result-table">
+    <section class="content-section worked-examples" id="examples">
+      <h2>Worked Examples — Intermediate Standards at a Glance</h2>
+      <p class="muted">Quick lookup using RepMaths Intermediate ratios. Other tiers scale proportionally; use the calculator above for your exact bodyweight.</p>
+      <div class="table-wrap" role="region" aria-label="Worked examples for intermediate strength standards" tabindex="0">
+        <table>
+          <caption>Intermediate 1RM reference weights for approximately 80 kg / 180 lb men and 60 kg / 135 lb women</caption>
           <thead>
             <tr>
-              <th>Level</th>
-              <th>Ratio</th>
-              <th>Target ${unit.toUpperCase()}</th>
+              <th scope="col">Lift</th>
+              <th scope="col">Man 80 kg</th>
+              <th scope="col">Man 180 lb</th>
+              <th scope="col">Woman 60 kg</th>
+              <th scope="col">Woman 135 lb</th>
             </tr>
           </thead>
           <tbody>
-      `;
+            <tr><td>Bench Press</td><td>80 kg</td><td>180 lb</td><td>45 kg</td><td>101.3 lb</td></tr>
+            <tr><td>Squat</td><td>100 kg</td><td>225 lb</td><td>60 kg</td><td>135 lb</td></tr>
+            <tr><td>Deadlift</td><td>120 kg</td><td>270 lb</td><td>75 kg</td><td>168.8 lb</td></tr>
+            <tr><td>Overhead Press</td><td>52 kg</td><td>117 lb</td><td>27 kg</td><td>60.8 lb</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
 
-      exerciseStandards.forEach((standard) => {
-        const targetWeight = bodyweight * standard.ratio;
-        const isCurrent = !isBelowBeginner && standard.label === currentLevel.label;
-        
-        tableHtml += `
-          <tr class="${isCurrent ? "current-level" : ""}">
-            <td>${standard.label}${isCurrent ? " (Current)" : ""}</td>
-            <td>${standard.ratio.toFixed(2)}×</td>
-            <td>${formatWeight(targetWeight)}</td>
-          </tr>
-        `;
-      });
-      tableHtml += `</tbody></table>`;
-      resultTableWrap.innerHTML = tableHtml;
+    <section class="content-section" id="age-norms">
+      <h2>Age &amp; Competitive Normative Data</h2>
+      <p>
+        Bodyweight-ratio tables are age-blind. One large peer-reviewed dataset on unequipped, drug-tested powerlifting competition entries,
+        <a href="https://pubmed.ncbi.nlm.nih.gov/39060209/" rel="noopener noreferrer" target="_blank">van den Hoek et al. (2024)</a>,
+        analysed <strong>809,986 entries</strong> (571,650 men, 238,336 women) and found that relative strength peaks between 18 and 35 years, then generally declines with age. Selected 90th-percentile ratios:
+      </p>
+      <div class="table-wrap" role="region" aria-label="Age-based competitive powerlifting 90th percentile ratios" tabindex="0">
+        <table>
+          <caption>90th-percentile unequipped, drug-tested competition ratios by age group (van den Hoek et al., 2024)</caption>
+          <thead>
+            <tr>
+              <th scope="col">Lift</th>
+              <th scope="col">Men 18–35</th>
+              <th scope="col">Men 80+</th>
+              <th scope="col">Women 18–35</th>
+              <th scope="col">Women 80+</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Squat</td><td>2.83×</td><td>1.72×</td><td>2.26×</td><td>1.01×</td></tr>
+            <tr><td>Bench</td><td>1.95×</td><td>1.31×</td><td>1.35×</td><td>0.92×</td></tr>
+            <tr><td>Deadlift</td><td>3.25×</td><td>2.30×</td><td>2.66×</td><td>1.68×</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">
+        These are <em>competition</em> ratios, not gym ratios. They reflect strict judging, drug testing and a self-selected competitive population. RepMaths ratios are not age-adjusted, so older lifters should interpret their level accordingly.
+      </p>
+    </section>
 
-      if (isBelowBeginner) {
-        const beginnerTarget = bodyweight * exerciseStandards[0].ratio;
-        const diff = beginnerTarget - oneRm;
-        nextLevel.innerHTML = `<strong>Next Target (Beginner):</strong> ${formatWeight(beginnerTarget)} <br/><span style="color:var(--text-muted); font-size:0.9rem;">You need approximately ${formatWeight(diff)} more to reach the Beginner benchmark.</span>`;
-      } else if (next) {
-        const targetWeight = bodyweight * next.ratio;
-        const additionalWeight = targetWeight - oneRm;
-        nextLevel.innerHTML = `<strong>Next Target (${next.label}):</strong> ${formatWeight(targetWeight)} <br/><span style="color:var(--text-muted); font-size:0.9rem;">You need approximately ${formatWeight(additionalWeight)} more to reach the next benchmark.</span>`;
-      } else {
-        nextLevel.innerHTML = `<strong>Elite Status Achieved.</strong><br/><span style="color:var(--text-muted); font-size:0.9rem;">You are at or above the highest reference band in this model. Outstanding work.</span>`;
-      }
+    <section class="content-section" id="comparison">
+      <h2>Gym Ratios vs. Crowdsourced vs. Competition Standards</h2>
+      <p>Different sites publish different numbers because they measure different populations:</p>
+      <ul>
+        <li><strong>Bodyweight-ratio tables (RepMaths):</strong> calibrated for general lifters, transparent ratios, easy to track over time. Not age-adjusted and not drug-tested.</li>
+        <li><strong>Crowdsourced gym logs:</strong> self-reported lifts from commercial gyms. Useful for informal context, but may overrepresent people who regularly record and share their lifts. Reporting methods and user demographics may vary between platforms, making direct comparisons difficult.</li>
+        <li><strong>Competition databases:</strong> drug-tested, judged lifts. Strongest for verified performance data, but they reflect a narrower, more competitive population than a typical gym.</li>
+      </ul>
+      <p>Always check which population a number describes before drawing conclusions. The same lift can grade differently depending on the source.</p>
+    </section>
 
-      resultBox.hidden = false;
-      setTimeout(() => { resultBox.classList.add("show"); }, 10);
+    <section class="content-section" id="standards">
+      <h2>Full Strength Standards — All Tiers, All Lifts</h2>
+      <p class="muted">Ratios are multiples of bodyweight (Male / Female).</p>
+      <div class="table-wrap" role="region" aria-label="Full RepMaths strength standards table" tabindex="0">
+        <table>
+          <caption>RepMaths bodyweight-ratio thresholds for male and female lifters across all five tiers</caption>
+          <thead>
+            <tr>
+              <th scope="col">Tier</th>
+              <th scope="col">Bench</th>
+              <th scope="col">Squat</th>
+              <th scope="col">Deadlift</th>
+              <th scope="col">OHP</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Beginner</td><td>0.50× / 0.30×</td><td>0.75× / 0.50×</td><td>1.00× / 0.75×</td><td>0.30× / 0.20×</td></tr>
+            <tr><td>Novice</td><td>0.75× / 0.50×</td><td>1.00× / 0.75×</td><td>1.25× / 1.00×</td><td>0.50× / 0.30×</td></tr>
+            <tr><td>Intermediate</td><td>1.00× / 0.75×</td><td>1.25× / 1.00×</td><td>1.50× / 1.25×</td><td>0.65× / 0.45×</td></tr>
+            <tr><td>Advanced</td><td>1.25× / 1.00×</td><td>1.50× / 1.25×</td><td>1.75× / 1.50×</td><td>0.80× / 0.60×</td></tr>
+            <tr><td>Elite</td><td>1.50× / 1.25×</td><td>1.75× / 1.50×</td><td>2.00× / 1.75×</td><td>1.00× / 0.75×</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">
+        RepMaths tier thresholds are independently defined training benchmarks. The cited research provides context on competitive strength norms and body-size scaling; it does not validate these exact tier cutoffs. They are not population percentiles or official competition classifications. See <a href="#age-norms">age &amp; competitive norms</a> for judged powerlifting data.
+      </p>
+    </section>
+
+    <section class="content-section" id="faq">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        {faqs.map((f) => (
+          <details>
+            <summary>{f.question}</summary>
+            <p>{f.answer}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <section class="content-section" id="references">
+      <h2>References</h2>
+      <ol class="refs">
+        <li>van den Hoek DJ, Beaumont PL, van den Hoek AK, Owen PJ, Garrett JM, Buhmann R, Latella C (2024). Normative data for the squat, bench press and deadlift exercises in powerlifting: Data from 809,986 competition entries. <em>Journal of Science and Medicine in Sport</em>, 27(10):734–742. PMID 39060209. DOI <a href="https://doi.org/10.1016/j.jsams.2024.07.005" target="_blank" rel="noopener noreferrer">10.1016/j.jsams.2024.07.005</a>.</li>
+        <li>van den Hoek DJ, van den Hoek AK, Latella C, Bastia D, Garrett JM (2026). The Evolution of Normative Strength Values in Powerlifting from 2000 to 2024: A Retrospective, Cross-Sectional Analysis. <em>Journal of Strength and Conditioning Research</em>, 40(2):e147–e154 (online 2025). PMID 41259664. DOI <a href="https://doi.org/10.1519/JSC.0000000000005294" target="_blank" rel="noopener noreferrer">10.1519/JSC.0000000000005294</a>.</li>
+        <li>Montenegro S, Wicker P, Donath L (2026). An allometric large-scale analysis of the observed performance limits and sex differences in elite powerlifting. <em>Frontiers in Physiology</em>, 17:1847605. PMID 42422363. DOI <a href="https://doi.org/10.3389/fphys.2026.1847605" target="_blank" rel="noopener noreferrer">10.3389/fphys.2026.1847605</a>.</li>
+        <li>Jaric S (2002). Muscle strength testing: use of normalisation for body size. <em>Sports Medicine</em>, 32(10):615–631. PMID 12141882. DOI <a href="https://doi.org/10.2165/00007256-200232100-00002" target="_blank" rel="noopener noreferrer">10.2165/00007256-200232100-00002</a>.</li>
+        <li>Jaric S, Mirkov D, Markovic G (2005). Normalizing physical performance tests for body size: a proposal for standardization. <em>Journal of Strength and Conditioning Research</em>, 19(2):467–474. PMID 15903392. DOI <a href="https://doi.org/10.1519/R-15064.1" target="_blank" rel="noopener noreferrer">10.1519/R-15064.1</a>.</li>
+        <li>Vanderburgh PM, Batterham AM (1999). Validation of the Wilks powerlifting formula. <em>Medicine &amp; Science in Sports &amp; Exercise</em>, 31(12):1869–1875. PMID 10613442. DOI <a href="https://doi.org/10.1097/00005768-199912000-00027" target="_blank" rel="noopener noreferrer">10.1097/00005768-199912000-00027</a>. The paper found no mass bias for men's or women's bench press and total scores, a favourable bias for intermediate women's squat classes (with no bias for men's squat), and a linear bias against heavier lifters in deadlift.</li>
+        <li>International Powerlifting Federation. <a href="https://www.powerlifting.sport/rules/codes/info" target="_blank" rel="noopener noreferrer">IPF Technical Rules</a></li>
+      </ol>
+    </section>
+
+    <RelatedTools currentToolId="strength-standards-calculator" />
+  </div>
+
+  <script>
+    const LEVELS = ['Beginner', 'Novice', 'Intermediate', 'Advanced', 'Elite'];
+
+    // Published RepMaths thresholds. Do not change without a deliberate
+    // migration release, changelog and date-stamped table.
+    const STANDARDS = {
+      male: {
+        bench:    [0.50, 0.75, 1.00, 1.25, 1.50],
+        squat:    [0.75, 1.00, 1.25, 1.50, 1.75],
+        deadlift: [1.00, 1.25, 1.50, 1.75, 2.00],
+        ohp:      [0.30, 0.50, 0.65, 0.80, 1.00],
+      },
+      female: {
+        bench:    [0.30, 0.50, 0.75, 1.00, 1.25],
+        squat:    [0.50, 0.75, 1.00, 1.25, 1.50],
+        deadlift: [0.75, 1.00, 1.25, 1.50, 1.75],
+        ohp:      [0.20, 0.30, 0.45, 0.60, 0.75],
+      },
+    };
+
+    const LIFT_LABELS = {
+      bench: 'Bench Press',
+      squat: 'Squat',
+      deadlift: 'Deadlift',
+      ohp: 'Overhead Press',
+    };
+
+    const DYNAMIC_CTAS = {
+      bench: [
+        { label: 'Bench Press 1RM Calculator', href: '/tools/strength/bench-press-1rm-calculator/' },
+        { label: '1RM Percentage Calculator', href: '/tools/strength/1rm-percentage-calculator/' },
+        { label: 'Barbell Plate Calculator', href: '/tools/equipment/plate-calculator/' },
+      ],
+      squat: [
+        { label: 'Squat 1RM Calculator', href: '/tools/strength/squat-1rm-calculator/' },
+        { label: '1RM Percentage Calculator', href: '/tools/strength/1rm-percentage-calculator/' },
+        { label: 'Barbell Plate Calculator', href: '/tools/equipment/plate-calculator/' },
+      ],
+      deadlift: [
+        { label: 'Deadlift 1RM Calculator', href: '/tools/strength/deadlift-1rm-calculator/' },
+        { label: '1RM Percentage Calculator', href: '/tools/strength/1rm-percentage-calculator/' },
+        { label: 'Barbell Plate Calculator', href: '/tools/equipment/plate-calculator/' },
+      ],
+      ohp: [
+        { label: 'Overhead Press 1RM Calculator', href: '/tools/strength/overhead-press-1rm-calculator/' },
+        { label: '1RM Percentage Calculator', href: '/tools/strength/1rm-percentage-calculator/' },
+        { label: 'Barbell Plate Calculator', href: '/tools/equipment/plate-calculator/' },
+      ],
+    };
+
+    const UNIT_LABEL = { kg: 'kg', lb: 'lb' };
+    const KG_PER_LB = 0.45359237;
+    const PLACEHOLDERS = { kg: { bw: '80', w: '60' }, lb: { bw: '180', w: '135' } };
+    // Bounds tuned to avoid HTML-vs-JS boundary disagreement:
+    //  66.2 lb  = 30.03 kg  (>= 30 kg JS minimum)
+    //  771.6 lb = 349.99 kg (<= 350 kg JS maximum)
+    //  1322.7 lb = 599.99 kg (<= 600 kg JS maximum)
+    const INPUT_BOUNDS = {
+      kg: { bwMin: '30', bwMax: '350', wMax: '600' },
+      lb: { bwMin: '66.2', bwMax: '771.6', wMax: '1322.7' },
+    };
+    const DEFAULTS = { unit: 'kg', sex: 'male' };
+
+    const state = {
+      unit: DEFAULTS.unit,
+      sex: DEFAULTS.sex,
+      canonical: { bodyweightKg: null, weightKg: null },
+      lastWritten: { bw: '', w: '' },
+    };
+    let lastResult = null;
+
+    const $ = (id) => document.getElementById(id);
+    const form = $('ssForm');
+    const unitBtns = document.querySelectorAll('[data-unit]');
+    const sexBtns = document.querySelectorAll('[data-sex]');
+    const unitLabels = document.querySelectorAll('.unit-label');
+    const exerciseEl = $('exercise');
+    const bwEl = $('bodyweight');
+    const weightEl = $('weight');
+    const repsEl = $('reps');
+    const errorMsg = $('errorMsg');
+    const repsWarn = $('repsWarn');
+    const resultBox = $('result');
+    const resetBtn = $('resetBtn');
+
+    const toKg = (value, unit) => (unit === 'kg' ? value : value * KG_PER_LB);
+    const fromKg = (valueKg, unit) => (unit === 'kg' ? valueKg : valueKg / KG_PER_LB);
+
+    function parseStrict(str) {
+      const t = String(str).trim();
+      if (!t) return null;
+      if (!/^-?\d+(\.\d+)?$/.test(t)) return null;
+      const num = Number(t);
+      return Number.isFinite(num) ? num : null;
     }
 
-    sexButtons.forEach((button) => {
-      button.addEventListener("click", () => {
-        sex = button.getAttribute("data-sex") || "male";
-        updateToggleButtons(sexButtons, sex, "data-sex");
-        invalidateResult();
-        clearError();
-      });
-    });
+    function parseIntegerStrict(str) {
+      const t = String(str).trim();
+      if (!t) return null;
+      if (!/^\d+$/.test(t)) return null;
+      const num = Number(t);
+      return Number.isInteger(num) ? num : null;
+    }
 
-    unitButtons.forEach((button) => {
-      button.addEventListener("click", () => {
-        const nextUnit = button.getAttribute("data-unit");
-        if (nextUnit !== "lb" && nextUnit !== "kg") return;
+    function epley1RM(weight, reps) {
+      if (reps <= 1) return weight;
+      return weight * (1 + reps / 30);
+    }
 
-        if (bodyweightInput?.value) {
-          const currentValue = Number(bodyweightInput.value);
-          if (Number.isFinite(currentValue) && currentValue > 0) {
-            if (unit === "lb" && nextUnit === "kg") {
-              bodyweightInput.value = (currentValue / LB_PER_KG).toFixed(1);
-            } else if (unit === "kg" && nextUnit === "lb") {
-              bodyweightInput.value = (currentValue * LB_PER_KG).toFixed(1);
-            }
+    function formatWeight(val, unit) {
+      const rounded = Math.round(val * 10) / 10;
+      const str = Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+      return `${str} ${unit}`;
+    }
+
+    function formatAdditional(gap, unit) {
+      const safe = Math.max(0.1, gap);
+      const rounded = Math.ceil(safe * 10) / 10;
+      return `+${Number.isInteger(rounded) ? rounded : rounded.toFixed(1)} ${unit}`;
+    }
+
+    function tierFor(ratio, stds) {
+      const t = stds;
+      const [b, , , , e] = t;
+
+      let index = -1;
+      for (let k = 0; k < 5; k++) if (ratio >= t[k]) index = k;
+
+      let position;
+      if (ratio < b) {
+        position = 0;
+      } else if (ratio >= e) {
+        const overshoot = (ratio - e) / (e * 0.25);
+        position = 80 + Math.min(20, overshoot * 20);
+      } else {
+        for (let k = 0; k < 4; k++) {
+          if (ratio >= t[k] && ratio < t[k + 1]) {
+            const frac = (ratio - t[k]) / (t[k + 1] - t[k]);
+            position = k * 20 + frac * 20;
+            break;
           }
         }
+      }
 
-        if (oneRmInput?.value) {
-          const currentOneRm = Number(oneRmInput.value);
-          if (Number.isFinite(currentOneRm) && currentOneRm > 0) {
-            if (unit === "lb" && nextUnit === "kg") {
-              oneRmInput.value = (currentOneRm / LB_PER_KG).toFixed(1);
-            } else if (unit === "kg" && nextUnit === "lb") {
-              oneRmInput.value = (currentOneRm * LB_PER_KG).toFixed(1);
-            }
-          }
+      return { index, position: Math.max(0, Math.min(100, position)) };
+    }
+
+    function fail(msg) {
+      errorMsg.textContent = msg;
+      resultBox.hidden = true;
+      lastResult = null;
+    }
+
+    function captureBw() {
+      state.lastWritten.bw = bwEl.value;
+      const bw = parseStrict(bwEl.value);
+      state.canonical.bodyweightKg = bw !== null ? toKg(bw, state.unit) : null;
+    }
+
+    function captureW() {
+      state.lastWritten.w = weightEl.value;
+      const w = parseStrict(weightEl.value);
+      state.canonical.weightKg = w !== null ? toKg(w, state.unit) : null;
+    }
+
+    function renderTargets(bwDisplay, oneRMDisplay, currentIndex, stds, unit) {
+      const tbody = $('targetsBody');
+      tbody.innerHTML = LEVELS.map((level, i) => {
+        const target = bwDisplay * stds[i];
+        const gap = target - oneRMDisplay;
+        const isReached = currentIndex >= i;
+        const isCurrent = i === currentIndex;
+        const status = isReached ? '✓ Reached' : `Need ${formatAdditional(gap, unit)}`;
+        return `
+          <tr class="${isCurrent ? 'current' : ''} ${isReached ? 'reached' : ''}">
+            <td>${level}</td>
+            <td>${formatWeight(target, unit)}</td>
+            <td>${status}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderNextTarget(bwDisplay, oneRMDisplay, stds, currentIndex, unit, liftLabel) {
+      const nextIndex = currentIndex + 1;
+      const nextEl = $('nextTarget');
+
+      if (nextIndex >= LEVELS.length) {
+        nextEl.innerHTML = `
+          <p class="next-kicker">Top tier reached</p>
+          <p class="next-value">You are Elite on ${liftLabel}. Pick another lift to find your weak point.</p>
+        `;
+        return;
+      }
+
+      const targetRatio = stds[nextIndex];
+      const targetWeight = bwDisplay * targetRatio;
+      const gap = targetWeight - oneRMDisplay;
+      const isFirstTarget = currentIndex < 0;
+      const kicker = isFirstTarget ? 'First target' : 'Next tier';
+
+      nextEl.innerHTML = `
+        <p class="next-kicker">${kicker}: ${LEVELS[nextIndex]}</p>
+        <p class="next-value">${formatWeight(targetWeight, unit)} (${targetRatio.toFixed(2)}× bodyweight)</p>
+        <p class="next-gap">You need ${formatAdditional(gap, unit)} more to reach ${LEVELS[nextIndex]}.</p>
+      `;
+    }
+
+    function renderCTAs(exercise) {
+      const ctas = DYNAMIC_CTAS[exercise] || [];
+      $('dynamicCtas').innerHTML = `
+        <p class="cta-kicker">Next steps</p>
+        <div class="cta-list">
+          ${ctas.map((c) => `<a class="cta" href="${c.href}">${c.label}</a>`).join('')}
+        </div>
+      `;
+    }
+
+    function calculate() {
+      errorMsg.textContent = '';
+      repsWarn.textContent = '';
+
+      if (bwEl.validity.badInput) return fail('Enter a valid number for bodyweight.');
+      if (weightEl.validity.badInput) return fail('Enter a valid number for lift weight.');
+      if (repsEl.validity.badInput) return fail('Enter a valid integer for reps.');
+
+      if (bwEl.value !== state.lastWritten.bw) captureBw();
+      if (weightEl.value !== state.lastWritten.w) captureW();
+
+      const repsNum = parseIntegerStrict(repsEl.value);
+      const bwKg = state.canonical.bodyweightKg;
+      const wKg = state.canonical.weightKg;
+
+      if (bwKg === null) return fail('Enter your bodyweight.');
+      if (wKg === null) return fail('Enter the lift weight.');
+      if (repsNum === null || repsNum < 1) return fail('Reps must be a whole number of 1 or more.');
+      if (repsNum > 15) return fail('Please enter 15 reps or fewer. Higher-rep sets carry too much uncertainty for 1RM estimation.');
+
+      if (bwKg < 30 || bwKg > 350) {
+        return fail(`Bodyweight must be between ${formatWeight(fromKg(30, state.unit), state.unit)} and ${formatWeight(fromKg(350, state.unit), state.unit)}.`);
+      }
+      if (wKg <= 0 || wKg > 600) return fail('Enter a realistic lift weight.');
+      if (wKg < bwKg * 0.1) return fail('That lift weight looks too low relative to your bodyweight.');
+
+      if (repsNum > 10) {
+        repsWarn.textContent = 'Practical caution: 1RM estimates from 11+ reps carry higher uncertainty. A recent 3–8 rep working set typically gives a more practical benchmark.';
+      }
+
+      const oneRMKg = epley1RM(wKg, repsNum);
+      const ratio = oneRMKg / bwKg;
+      const exercise = exerciseEl.value;
+      const stds = STANDARDS[state.sex][exercise];
+      const tier = tierFor(ratio, stds);
+
+      const oneRMDisplay = fromKg(oneRMKg, state.unit);
+      const bwDisplay = fromKg(bwKg, state.unit);
+
+      $('levelText').textContent = tier.index >= 0 ? LEVELS[tier.index] : 'Below Beginner';
+      $('liftLabel').textContent = `${LIFT_LABELS[exercise]} · ${state.sex === 'male' ? 'Male' : 'Female'} · ${UNIT_LABEL[state.unit]}`;
+      $('oneRmText').textContent = formatWeight(oneRMDisplay, state.unit);
+      $('ratioText').textContent = `${ratio.toFixed(2)}× bodyweight`;
+
+      const pos = Math.max(0, Math.min(100, tier.position));
+      $('progressFill').style.width = `${pos}%`;
+      $('progressMarker').style.left = `${pos}%`;
+
+      renderNextTarget(bwDisplay, oneRMDisplay, stds, tier.index, state.unit, LIFT_LABELS[exercise]);
+      renderTargets(bwDisplay, oneRMDisplay, tier.index, stds, state.unit);
+      renderCTAs(exercise);
+
+      resultBox.hidden = false;
+      lastResult = { tier, exercise };
+    }
+
+    function syncInputAttributes() {
+      const p = PLACEHOLDERS[state.unit];
+      const b = INPUT_BOUNDS[state.unit];
+      bwEl.placeholder = p.bw;
+      weightEl.placeholder = p.w;
+      bwEl.min = b.bwMin;
+      bwEl.max = b.bwMax;
+      weightEl.max = b.wMax;
+    }
+
+    function reflectUnitButtons() {
+      unitBtns.forEach((b) => {
+        const on = b.dataset.unit === state.unit;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      unitLabels.forEach((l) => (l.textContent = UNIT_LABEL[state.unit]));
+    }
+
+    function reflectSexButtons() {
+      sexBtns.forEach((b) => {
+        const on = b.dataset.sex === state.sex;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+
+    function setUnit(unit) {
+      if (unit === state.unit) return;
+      state.unit = unit;
+
+      if (state.canonical.bodyweightKg !== null) {
+        bwEl.value = String(Number(fromKg(state.canonical.bodyweightKg, unit).toFixed(1)));
+        state.lastWritten.bw = bwEl.value;
+      }
+      if (state.canonical.weightKg !== null) {
+        weightEl.value = String(Number(fromKg(state.canonical.weightKg, unit).toFixed(1)));
+        state.lastWritten.w = weightEl.value;
+      }
+
+      syncInputAttributes();
+      reflectUnitButtons();
+
+      if (lastResult) calculate();
+    }
+
+    function setSex(sex) {
+      if (sex === state.sex) return;
+      state.sex = sex;
+      reflectSexButtons();
+      if (lastResult) calculate();
+    }
+
+    unitBtns.forEach((b) => b.addEventListener('click', () => setUnit(b.dataset.unit)));
+    sexBtns.forEach((b) => b.addEventListener('click', () => setSex(b.dataset.sex)));
+
+    bwEl.addEventListener('input', captureBw);
+    weightEl.addEventListener('input', captureW);
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      calculate();
+    });
+
+    exerciseEl.addEventListener('change', () => {
+      if (lastResult) calculate();
+    });
+
+    [bwEl, weightEl, repsEl].forEach((el) => {
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          calculate();
         }
-
-        unit = nextUnit;
-        updateToggleButtons(unitButtons, unit, "data-unit");
-        updateWeightPlaceholder();
-        invalidateResult();
-        clearError();
       });
     });
 
-    [bodyweightInput, oneRmInput, exerciseInput].forEach(el => {
-      el?.addEventListener("input", () => {
-        invalidateResult();
-        clearError();
-      });
+    resetBtn.addEventListener('click', () => {
+      form.reset();
+      repsEl.value = '1';
+      errorMsg.textContent = '';
+      repsWarn.textContent = '';
+
+      state.unit = DEFAULTS.unit;
+      state.sex = DEFAULTS.sex;
+      state.canonical = { bodyweightKg: null, weightKg: null };
+      state.lastWritten = { bw: '', w: '' };
+
+      lastResult = null;
+      resultBox.hidden = true;
+
+      syncInputAttributes();
+      reflectUnitButtons();
+      reflectSexButtons();
     });
 
-    calculateButton?.addEventListener("click", calculateStrength);
-    updateWeightPlaceholder();
+    syncInputAttributes();
   </script>
+
+  <style>
+    .tool-page {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 0 1rem;
+      color: var(--text, #e8e8e8);
+    }
+
+    .page-header { margin-bottom: 24px; }
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--accent, #ff5b2e);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .page-header h1 {
+      margin: 0 0 12px;
+      font-size: clamp(1.7rem, 4vw, 2.4rem);
+      line-height: 1.14;
+      color: var(--text, #e8e8e8);
+    }
+    .page-header .lead {
+      max-width: 760px;
+      margin: 0;
+      color: var(--text-muted, #9ca3af);
+      font-size: 1rem;
+      line-height: 1.65;
+    }
+
+    .quick-answer {
+      background: var(--surface, #171a1f);
+      border-left: 4px solid var(--accent, #ff5b2e);
+      padding: 16px 18px;
+      border-radius: 6px;
+      margin: 0 0 24px;
+    }
+    .quick-answer p {
+      margin: 0;
+      color: #c7cbd2;
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+    .quick-answer strong { color: var(--accent, #ff5b2e); }
+
+    .calculator-card {
+      background: var(--surface, #171a1f);
+      border: 1px solid var(--border, #2a2f38);
+      border-radius: var(--radius, 12px);
+      padding: 22px;
+      margin-bottom: 2rem;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.14);
+    }
+    .calculator-card h2 {
+      margin: 0 0 18px;
+      font-size: 1.3rem;
+      color: var(--text, #e8e8e8);
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .field { min-width: 0; }
+    .field label,
+    .field .field-label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+      color: var(--text, #e8e8e8);
+    }
+    .field input,
+    .field select {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      border: 1px solid var(--border, #2a2f38);
+      border-radius: 10px;
+      font: inherit;
+      font-size: 16px;
+      background: var(--surface-2, #1f242c);
+      color: var(--text, #e8e8e8);
+      box-sizing: border-box;
+    }
+    .field input::placeholder { color: var(--text-muted, #6b7280); }
+    .field input:focus,
+    .field select:focus,
+    .calculator-card button:focus-visible,
+    .content-section a:focus-visible {
+      outline: 2px solid var(--accent, #ff5b2e);
+      outline-offset: 2px;
+    }
+    .hint { font-weight: 400; color: var(--text-muted, #9ca3af); font-size: 0.8rem; }
+
+    .unit-toggle {
+      display: flex;
+      width: 100%;
+      gap: 4px;
+      padding: 3px;
+      border: 1px solid var(--border, #2a2f38);
+      border-radius: 9px;
+      background: var(--surface-2, #1f242c);
+    }
+    .unit-btn {
+      flex: 1 1 0;
+      min-height: 44px;
+      padding: 8px 10px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text-muted, #9ca3af);
+    }
+    .unit-btn.is-active {
+      background: var(--accent, #ff5b2e);
+      color: #0f1115;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-primary {
+      flex: 1 1 200px;
+      min-height: 48px;
+      background: var(--accent, #ff5b2e);
+      color: #0f1115;
+      border: 0;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font: inherit;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-ghost {
+      min-height: 48px;
+      background: transparent;
+      color: var(--text, #e8e8e8);
+      border: 1px solid var(--border, #2a2f38);
+      padding: 12px 18px;
+      border-radius: 10px;
+      font: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-ghost:hover { background: var(--surface-2, #1f242c); }
+
+    .error {
+      color: #ffd2c7;
+      background: rgba(185, 74, 72, 0.12);
+      border: 1px solid #b94a48;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      margin: 14px 0 0;
+    }
+    .error:empty { display: none; }
+
+    .warn {
+      color: #ffe9b8;
+      background: rgba(184, 134, 11, 0.12);
+      border: 1px solid #b8860b;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      margin: 12px 0 0;
+    }
+    .warn:empty { display: none; }
+
+    .result {
+      margin-top: 22px;
+      padding: 18px;
+      background: var(--surface-2, #1f242c);
+      border: 1px solid var(--accent, #ff5b2e);
+      border-radius: 14px;
+    }
+    .result[hidden] { display: none !important; }
+    .result-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .result-kicker {
+      margin: 0;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted, #9ca3af);
+      font-weight: 700;
+    }
+    .result-level {
+      margin: 4px 0 0;
+      font-size: clamp(1.5rem, 5vw, 2rem);
+      font-weight: 800;
+      color: var(--text, #e8e8e8);
+      line-height: 1.15;
+    }
+    .result-lift {
+      margin: 4px 0 0;
+      color: var(--text-muted, #9ca3af);
+      font-size: 0.88rem;
+    }
+    .result-1rm { text-align: right; }
+    .result-value {
+      margin: 4px 0 0;
+      font-size: clamp(1.35rem, 4.5vw, 1.7rem);
+      font-weight: 800;
+      color: var(--text, #e8e8e8);
+      font-variant-numeric: tabular-nums;
+    }
+    .result-sub {
+      margin: 4px 0 0;
+      color: var(--text-muted, #9ca3af);
+      font-size: 0.88rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress { margin: 18px 0 14px; position: relative; }
+    .progress-track {
+      height: 12px;
+      background: var(--border, #2a2f38);
+      border-radius: 6px;
+      overflow: hidden;
+      position: relative;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent, #ff5b2e), #ff8a5c);
+      border-radius: 6px;
+      transition: width 0.35s ease;
+    }
+    .progress-marker-wrap { position: relative; height: 10px; }
+    .progress-marker {
+      position: absolute;
+      top: -10px;
+      width: 0;
+      height: 0;
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      border-top: 8px solid var(--text, #e8e8e8);
+      transform: translateX(-50%);
+      transition: left 0.35s ease;
+    }
+    .progress-labels {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--text-muted, #9ca3af);
+      font-weight: 700;
+      gap: 2px;
+    }
+
+    .next-target {
+      margin-top: 16px;
+      padding: 14px;
+      background: var(--surface, #171a1f);
+      border-left: 3px solid var(--accent, #ff5b2e);
+      border-radius: 8px;
+    }
+    .next-target :global(.next-kicker) {
+      margin: 0;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted, #9ca3af);
+      font-weight: 700;
+    }
+    .next-target :global(.next-value) {
+      margin: 4px 0 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text, #e8e8e8);
+    }
+    .next-target :global(.next-gap) {
+      margin: 4px 0 0;
+      color: var(--text-muted, #9ca3af);
+      font-size: 0.88rem;
+    }
+
+    .targets-section { margin-top: 20px; }
+    .targets-title {
+      margin: 0 0 8px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text, #e8e8e8);
+    }
+    .targets-table :global(td) {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border, #2a2f38);
+      text-align: left;
+      font-variant-numeric: tabular-nums;
+    }
+    .targets-table :global(tbody tr.reached:not(.current)) {
+      color: var(--text-muted, #9ca3af);
+    }
+    .targets-table :global(tbody tr.current) {
+      background: rgba(255, 91, 46, 0.14);
+      color: var(--text, #e8e8e8);
+      font-weight: 700;
+    }
+    .targets-table :global(tbody tr.current td:first-child::before) {
+      content: '▸ ';
+      color: var(--accent, #ff5b2e);
+    }
+
+    .dynamic-ctas { margin-top: 18px; }
+    .dynamic-ctas :global(.cta-kicker) {
+      margin: 0 0 8px;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted, #9ca3af);
+      font-weight: 700;
+    }
+    .dynamic-ctas :global(.cta-list) {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .dynamic-ctas :global(.cta) {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 8px 14px;
+      background: var(--surface, #171a1f);
+      border: 1px solid var(--border, #2a2f38);
+      border-radius: 10px;
+      color: var(--accent, #ff5b2e);
+      font-weight: 700;
+      text-decoration: none;
+      font-size: 0.88rem;
+    }
+    .dynamic-ctas :global(.cta:hover) {
+      background: var(--surface-2, #1f242c);
+      border-color: var(--accent, #ff5b2e);
+    }
+
+    .calculator-note {
+      margin: 16px 0 0;
+      color: var(--text-muted, #9ca3af);
+      font-size: 0.78rem;
+      line-height: 1.6;
+    }
+
+    .content-section { margin-top: 40px; }
+    .content-section h2 {
+      margin: 0 0 14px;
+      font-size: 1.4rem;
+      line-height: 1.25;
+      color: var(--text, #e8e8e8);
+    }
+    .content-section p,
+    .content-section li {
+      color: var(--text, #e8e8e8);
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+    }
+    .content-section p { margin: 0 0 14px; }
+    .content-section ul,
+    .content-section ol { padding-left: 22px; }
+    .content-section a {
+      color: var(--accent, #ff5b2e);
+      font-weight: 650;
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: 14px 0 18px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      color: var(--text, #e8e8e8);
+    }
+    caption {
+      margin-bottom: 8px;
+      color: var(--text-muted, #9ca3af);
+      font-size: 0.8rem;
+      text-align: left;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border, #2a2f38);
+      text-align: left;
+      font-variant-numeric: tabular-nums;
+    }
+    th {
+      background: var(--surface-2, #1f242c);
+      font-weight: 700;
+    }
+
+    .muted { color: var(--text-muted, #9ca3af); font-size: 0.9rem; }
+
+    .faq-list { display: grid; gap: 10px; }
+    .faq-list details {
+      padding: 14px 16px;
+      background: var(--surface, #171a1f);
+      border: 1px solid var(--border, #2a2f38);
+      border-radius: 10px;
+    }
+    .faq-list summary {
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text, #e8e8e8);
+      line-height: 1.5;
+    }
+    .faq-list p {
+      margin: 10px 0 0;
+      color: var(--text-muted, #9ca3af);
+    }
+
+    .refs li { margin-bottom: 10px; font-size: 0.9rem; }
+
+    @media (max-width: 600px) {
+      .calculator-card { padding: 16px; }
+      .field-row { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 460px) {
+      .result { padding: 14px; }
+      .result-1rm { text-align: left; }
+      .progress-labels { font-size: 0.64rem; }
+      .actions button { flex: 1 1 100%; }
+      .dynamic-ctas :global(.cta) { flex: 1 1 100%; }
+    }
+  </style>
 </Base>
