@@ -1,578 +1,716 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import RelatedTools from '../../../components/RelatedTools.astro';
+
+const canonical = 'https://repmaths.com/tools/strength/squat-1rm-calculator/';
+const title = 'Squat Max Calculator — Squat 1RM & % Chart (lb/kg)';
+const description =
+  'Free squat 1RM calculator. Estimate back squat max from weight, reps & RIR with Epley, Brzycki, Lander & Lombardi in lb or kg, rounded down to 5 lb / 2.5 kg.';
+
+const breadcrumbs = [
+  { name: 'Home', href: '/' },
+  { name: 'Tools', href: '/tools/' },
+  { name: 'Strength', href: '/tools/strength/' },
+  { name: 'Squat Max Calculator' },
+];
+
+const faqs = [
+  {
+    question: 'How do I calculate my squat max without a true 1RM attempt?',
+    answer:
+      'Use a clean submaximal set of 2–5 reps, enter the weight and reps completed, and calculate. If the set was not taken to failure, add your RIR (reps in reserve). The result is an estimate, so use it as a planning reference rather than a guaranteed maximum.',
+  },
+  {
+    question: 'If I squat 315 lb for 5 reps, what is my max?',
+    answer:
+      'The four formulas give Epley 367.5 lb, Brzycki 354.4 lb, Lander 358.2 lb and Lombardi 370.0 lb. The arithmetic average is about 362.5 lb, an informal reference rather than a validated improvement in accuracy.',
+  },
+  {
+    question: 'If I squat 140 kg for 5 reps, what is my max?',
+    answer:
+      'The four formulas give Epley 163.3 kg, Brzycki 157.5 kg, Lander 159.2 kg and Lombardi 164.4 kg. Choose a headline formula, or use the average, and treat the result as an estimate.',
+  },
+  {
+    question: 'Which formula should I use for a squat 1RM?',
+    answer:
+      'No formula is universally best. Brzycki gives a lower estimate than Epley below 10 reps, the two match at 10 reps, and Brzycki gives a higher estimate above 10 reps. Compare all four in the results table and treat a wide spread as a sign that the set is near the edge of reliable estimation.',
+  },
+  {
+    question: 'How many reps give the most reliable squat 1RM estimate?',
+    answer:
+      'Sets of 2–5 clean reps usually give the most practical estimates. Reynolds et al. (2006) advised against using more than 10 repetitions with linear 1RM prediction equations; their study tested the flat barbell bench press and plate-loaded leg press, not the squat. The calculator shows a caution when effective reps (reps plus RIR) exceed 10.',
+  },
+  {
+    question: 'Does squat depth change my estimated 1RM?',
+    answer:
+      'Yes. A partial squat usually allows more load than a full-depth squat, so mixing depths in your estimate can inflate the result. Use the same depth for every set you enter, and record it in your training log.',
+  },
+  {
+    question: 'Can I use the same 1RM for high-bar, low-bar, front squat, safety squat bar or hack squat?',
+    answer:
+      'No. Each variation has its own 1RM. Biomechanical studies show that high-bar and low-bar back squats differ in joint angles and muscle activation (Glassbrook et al., 2019; Murawa et al., 2020), and a safety squat bar changes the loads you can use, so authors recommend adjusting absolute loads when switching bars (Vantrease et al., 2021). Run the calculator separately for each variation.',
+  },
+  {
+    question: 'Do knee sleeves or a lifting belt affect my estimate?',
+    answer:
+      'They can. Machek et al. (2021) studied neoprene knee sleeves and reported effects on barbell squat 1RM performance. Track sleeved and unsleeved sets separately, and use the same equipment when you repeat your estimate.',
+  },
+  {
+    question: 'What load should I use for 5×5 or 3×8 sets?',
+    answer:
+      'The percentage chart shows single-set loads: the weight you could lift for one all-out set at that percentage. Multi-set programmes usually use loads lighter than these single-set values. Adjust for RPE, depth and how the load feels on the day.',
+  },
+  {
+    question: 'How often should I test a true squat 1RM?',
+    answer:
+      'There is no universal schedule. Many programmes test at the end of a training block. Between tests, track an estimate from hard 2–5 rep working sets with a consistent RIR, which is usually less demanding to recover from than repeated true singles.',
+  },
+  {
+    question: 'How does my squat max compare with normative data?',
+    answer:
+      'Divide your estimate by bodyweight and compare it with the RepMaths Strength Standards Calculator. For competition context, van den Hoek et al. (2024) analysed 809,986 drug-tested, unequipped powerlifting entries. Those are judged competition figures from a much stronger population than typical gym lifters.',
+  },
+];
+
+const appSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  '@id': `${canonical}#webapp`,
+  name: 'Squat Max Calculator',
+  alternateName: ['Squat 1RM Calculator', 'Max Squat Calculator', 'Back Squat Max Calculator'],
+  url: canonical,
+  applicationCategory: 'HealthApplication',
+  operatingSystem: 'Any',
+  browserRequirements: 'Requires JavaScript',
+  inLanguage: 'en',
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+  featureList: [
+    'Estimate back squat 1RM from a submaximal set',
+    'Epley, Brzycki, Lander and Lombardi formulas with formula comparison',
+    'Optional RIR (reps in reserve) input',
+    'Optional bodyweight ratio',
+    'Training max (90%) and percentage chart with loads rounded down to 5 lb / 2.5 kg',
+    'Pounds and kilograms support',
+  ],
+  publisher: { '@id': 'https://repmaths.com/#organization' },
+  isPartOf: { '@id': 'https://repmaths.com/#website' },
+};
+
+const jsonLdSafe = (obj: unknown) => JSON.stringify(obj).replace(/</g, '\\u003c');
 ---
-<Base
-  title="Squat Max Calculator — Estimate Your 1RM Safely"
-  description="Free squat one rep max calculator. Accurately estimate your back squat 1RM using Epley, Brzycki, Lander, and Lombardi formulas for safer heavy leg days."
->
-  <script type="application/ld+json" set:html={JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "Squat Max Calculator",
-    "applicationCategory": "HealthApplication",
-    "operatingSystem": "Any",
-    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-    "description": "Free online squat calculator that estimates a lifter's one-rep max (1RM) for lower body training from a submaximal weight to support strength programming."
-  })} />
 
-  <script type="application/ld+json" set:html={JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": "How do I calculate my squat max safely?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Instead of attempting a true 1RM, use a manageable weight you can lift for a controlled submaximal set and enter the weight and completed reps into a squat calculator. This provides an estimated max without requiring a true maximum attempt."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Which formula is best for calculating a squat 1RM?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Epley is a commonly used formula for compound lower-body movements such as the squat, particularly at lower rep counts. Different formulas can produce different estimates, so treat any result as an estimate rather than a guaranteed maximum."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Do knee sleeves or a lifting belt affect my estimated squat max?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "They can affect performance during the set used for the estimate. If you use a belt or sleeves during the estimation set, the resulting estimate reflects performance under those same conditions."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Does this formula work the same for men and women?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "These general-population formulas can be used for both men and women. Individual accuracy can vary with rep range, training experience, technique, fatigue, and other factors."
-        }
-      }
-    ]
-  })} />
+<Base title={title} description={description} breadcrumbs={breadcrumbs} faqs={faqs}>
+  <script type="application/ld+json" is:inline set:html={jsonLdSafe(appSchema)} />
 
-  <section class="hero">
-    <h1>Squat Max Calculator</h1>
-    <p>Estimate your heavy back squat one-rep max from a submaximal set without needing to attempt a true maximum.</p>
-  </section>
+  <div class="tool-page">
+    <header class="page-header">
+      <p class="eyebrow">Strength Training</p>
+      <h1>Squat Max Calculator</h1>
+      <p class="lead">
+        Estimate your back squat one-rep max from a submaximal set. Compare four formulas, add reps in reserve (RIR) if the set was not to failure, and get percentage loads rounded down to 5 lb or 2.5 kg increments. lb and kg are both supported.
+      </p>
+    </header>
 
-  <section class="calc-card">
-    <div class="field">
-      <label>Unit</label>
-      <div class="unit-toggle">
-        <button type="button" id="unit-lb" class="active" aria-pressed="true">lb</button>
-        <button type="button" id="unit-kg" aria-pressed="false">kg</button>
+    <aside class="quick-answer" aria-label="Squat max quick answer">
+      <p>
+        <strong>Example:</strong> 315 lb for 5 reps gives an Epley estimate of <strong>367.5 lb</strong> and a Brzycki estimate of <strong>354.4 lb</strong>. The average of all four formulas is about <strong>362.5 lb</strong>, an informal reference rather than a validated improvement in accuracy.
+      </p>
+    </aside>
+
+    <section class="calculator-card" id="calculator" aria-labelledby="calculator-heading">
+      <h2 id="calculator-heading">Calculate Your Squat Max</h2>
+      <form id="squatForm" novalidate>
+        <div class="field-row">
+          <div class="field">
+            <span class="field-label" id="unit-group-label">Unit</span>
+            <div class="unit-toggle" role="group" aria-labelledby="unit-group-label">
+              <button type="button" data-unit="lb" class="unit-btn is-active" aria-pressed="true">Pounds (lb)</button>
+              <button type="button" data-unit="kg" class="unit-btn" aria-pressed="false">Kilograms (kg)</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="reps">Reps completed <span class="hint">(2–5 is most practical)</span></label>
+            <input id="reps" name="reps" type="number" inputmode="numeric" step="1" min="1" max="20" placeholder="e.g. 5" autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="weight">Weight lifted (<span class="unit-label">lb</span>)</label>
+            <input id="weight" name="weight" type="number" inputmode="decimal" min="0" step="0.1" placeholder="e.g. 315" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="rir">RIR <span class="hint">(optional; estimated reps left, 0 = to failure)</span></label>
+            <input id="rir" name="rir" type="number" inputmode="numeric" step="1" min="0" max="10" placeholder="0" autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="bodyweight">Bodyweight <span class="hint">(optional, for ratio)</span> (<span class="unit-label">lb</span>)</label>
+            <input id="bodyweight" name="bodyweight" type="number" inputmode="decimal" min="0" step="0.1" placeholder="optional" autocomplete="off" />
+          </div>
+          <div class="field">
+            <span class="field-label" id="formula-group-label">Headline formula</span>
+            <div class="unit-toggle formula-toggle" role="group" aria-labelledby="formula-group-label">
+              <button type="button" data-formula="epley" class="unit-btn is-active" aria-pressed="true">Epley</button>
+              <button type="button" data-formula="brzycki" class="unit-btn" aria-pressed="false">Brzycki</button>
+              <button type="button" data-formula="lander" class="unit-btn" aria-pressed="false">Lander</button>
+              <button type="button" data-formula="lombardi" class="unit-btn" aria-pressed="false">Lombardi</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn-primary">Calculate Squat Max</button>
+          <button type="button" id="resetBtn" class="btn-ghost">Reset</button>
+        </div>
+        <p id="errorMsg" class="error" role="alert" aria-live="polite"></p>
+        <p id="repsWarn" class="warn" role="status" aria-live="polite"></p>
+      </form>
+
+      <div id="result" class="result" hidden aria-live="polite">
+        <div class="result-head">
+          <div>
+            <p class="result-kicker">Estimated 1RM</p>
+            <p id="result1rm" class="result-value">—</p>
+            <p id="resultLabel" class="result-sub">—</p>
+          </div>
+          <div class="result-1rm">
+            <p class="result-kicker">Training max (90%)</p>
+            <p id="resultTM" class="result-value">—</p>
+            <p id="resultTMSub" class="result-sub">Rounded down to 5 lb / 2.5 kg</p>
+          </div>
+        </div>
+
+        <div id="bodyweightRatio" class="bodyweight-ratio" hidden>
+          <p id="ratioText" class="ratio-text"></p>
+          <a href="/tools/strength/strength-standards-calculator/" class="ratio-cta">Check your strength level →</a>
+        </div>
+
+        <div class="targets-section">
+          <h3 class="targets-title">Formula comparison</h3>
+          <div class="table-wrap" role="region" aria-label="Comparison of squat 1RM formulas" tabindex="0">
+            <table class="targets-table">
+              <caption>All four 1RM formulas applied to your weight and reps</caption>
+              <thead>
+                <tr><th scope="col">Formula</th><th scope="col">Estimated 1RM</th><th scope="col">Difference from headline</th></tr>
+              </thead>
+              <tbody id="formulaTableBody"></tbody>
+            </table>
+          </div>
+          <p class="muted table-note">A small spread between formulas is normal. A large spread suggests the set is at the edge of reliable estimation.</p>
+        </div>
+
+        <div class="targets-section">
+          <h3 class="targets-title">Percentage of estimated 1RM</h3>
+          <div class="table-wrap" role="region" aria-label="Squat percentage loads rounded down to 5 lb or 2.5 kg" tabindex="0">
+            <table class="targets-table">
+              <caption>Single-set loads by percentage of your estimated 1RM (loadable column rounded down to 5 lb / 2.5 kg)</caption>
+              <thead>
+                <tr><th scope="col">% of 1RM</th><th scope="col">Exact</th><th scope="col">Loadable</th></tr>
+              </thead>
+              <tbody id="resultTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="dynamicCtas" class="dynamic-ctas"></div>
       </div>
-    </div>
 
-    <div class="field">
-      <label>Formula</label>
-      <div class="unit-toggle">
-        <button type="button" id="formula-epley" class="active" aria-pressed="true">Epley</button>
-        <button type="button" id="formula-brzycki" aria-pressed="false">Brzycki</button>
-        <button type="button" id="formula-lander" aria-pressed="false">Lander</button>
-        <button type="button" id="formula-lombardi" aria-pressed="false">Lombardi</button>
+      <p class="calculator-note">
+        Estimates are training references, not a guaranteed max. Technique, depth, equipment and fatigue all affect real performance. This is not medical advice.
+      </p>
+    </section>
+
+    <section class="content-section">
+      <h2>Squat Max Calculator: What It Estimates</h2>
+      <p>
+        The back squat is a major lower-body strength exercise that loads the quadriceps, glutes, hamstrings and trunk. A true one-rep max needs a warm-up, technique, spotting or safety equipment, and recovery time. This calculator estimates your 1RM from a set you have already completed, so you can plan leg training without a maximal attempt.
+      </p>
+      <p>
+        For related estimates, use the
+        <a href="/tools/strength/1rm-calculator/">1RM Calculator</a>,
+        the <a href="/tools/strength/rep-max-calculator/">Rep Max Calculator</a> for another rep target,
+        the <a href="/tools/strength/1rm-percentage-calculator/">1RM Percentage Calculator</a> for percentage loads, or the
+        <a href="/tools/strength/strength-standards-calculator/">Strength Standards Calculator</a> to compare your level.
+      </p>
+    </section>
+
+    <section class="content-section">
+      <h2>How to Use the Squat 1RM Calculator</h2>
+      <ol>
+        <li>Enter the total weight you squatted, including the bar and plates.</li>
+        <li>Enter the number of clean reps at a consistent depth. Sets of 2–5 reps are the most practical starting point.</li>
+        <li>If you stopped with reps left, enter that number as RIR. Leave it at 0 for a set taken to failure.</li>
+        <li>Choose lb or kg and a headline formula, then calculate. Optionally enter your bodyweight for a ratio.</li>
+      </ol>
+      <p>
+        When RIR is above zero, the calculator adds it to the completed reps before applying the formulas. Five reps with 2 RIR is treated as 7 effective reps. This is a practical adjustment based on the RIR-based rating of perceived exertion described by Zourdos et al. (2016), not a validated formula of its own. One rep at RIR 0 is treated as a measured 1RM.
+      </p>
+    </section>
+
+    <section class="content-section">
+      <h2>Worked Examples: Common Squat Sets</h2>
+      <p class="muted">Estimated 1RM by formula. Use the calculator above for your exact numbers.</p>
+      <div class="table-wrap" role="region" aria-label="Worked examples for common squat sets" tabindex="0">
+        <table>
+          <caption>Estimated 1RM by formula for common squat sets (weight × reps)</caption>
+          <thead>
+            <tr>
+              <th scope="col">Set</th>
+              <th scope="col">Epley</th>
+              <th scope="col">Brzycki</th>
+              <th scope="col">Lander</th>
+              <th scope="col">Lombardi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>315 lb × 5</td><td>367.5 lb</td><td>354.4 lb</td><td>358.2 lb</td><td>370.0 lb</td></tr>
+            <tr><td>225 lb × 5</td><td>262.5 lb</td><td>253.1 lb</td><td>255.8 lb</td><td>264.3 lb</td></tr>
+            <tr><td>140 kg × 5</td><td>163.3 kg</td><td>157.5 kg</td><td>159.2 kg</td><td>164.4 kg</td></tr>
+            <tr><td>100 kg × 5</td><td>116.7 kg</td><td>112.5 kg</td><td>113.7 kg</td><td>117.5 kg</td></tr>
+          </tbody>
+        </table>
       </div>
-    </div>
+    </section>
 
-    <div class="field">
-      <label for="weight">Weight Lifted</label>
-      <input
-        type="number"
-        id="weight"
-        placeholder="e.g. 315"
-        inputmode="decimal"
-        min="0"
-        step="any"
-      />
-    </div>
+    <section class="content-section" id="formula-math">
+      <h2>The Four Squat 1RM Formulas</h2>
+      <h3>1. Epley</h3>
+      <p><code>1RM = Weight × (1 + Reps ÷ 30)</code><br />A widely used linear-form equation. It is simple to apply to lower-rep squat sets.</p>
+      <h3>2. Brzycki</h3>
+      <p><code>1RM = Weight × 36 ÷ (37 − Reps)</code><br />Gives a lower estimate than Epley below 10 reps, matches Epley at 10 reps, and gives a higher estimate above 10 reps. Defined for 1–36 reps.</p>
+      <h3>3. Lander</h3>
+      <p><code>1RM = (100 × Weight) ÷ (101.3 − 2.67123 × Reps)</code><br />Another commonly used equation, defined for 1–37 reps.</p>
+      <h3>4. Lombardi</h3>
+      <p><code>1RM = Weight × Reps^0.10</code><br />A non-linear power model. Like the others, its estimate becomes less representative of a true 1RM as reps increase.</p>
+      <p class="muted">The four formulas are original prediction models. Epley (1985), Brzycki (1993), Lander (1984) and Lombardi (1989) are classic coaching references published outside PubMed-indexed journals.</p>
+    </section>
 
-    <div class="field">
-      <label for="reps">Reps Completed</label>
-      <input
-        type="number"
-        id="reps"
-        placeholder="e.g. 5"
-        inputmode="numeric"
-        step="1"
-        min="1"
-      />
-    </div>
-
-    <button class="btn-primary" id="calc-btn">Calculate Squat Max</button>
-
-    <div class="result-box" id="result-box">
-      <div class="big-number" id="result-1rm">–</div>
-      <div class="label" id="result-label">Estimated Squat Max</div>
-
-      <table class="result-table" id="result-table">
-        <thead>
-          <tr><th>% of 1RM</th><th>Weight</th></tr>
-        </thead>
-        <tbody id="result-table-body"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <article class="article-section">
-    <h2>Why Estimate Your Squat Max?</h2>
-
-    <p>
-      The barbell back squat is a common lower-body strength exercise,
-      involving the quads, glutes, hamstrings, and trunk muscles. Testing
-      a true 100% one-rep max requires appropriate technique, setup, and
-      safety precautions. A missed heavy rep can create a meaningful
-      safety concern, particularly without suitable safety equipment or
-      experienced assistance.
-    </p>
-
-    <p>
-      By using a squat max calculator, you can estimate your 1RM from a
-      submaximal set instead. This provides a useful reference for
-      programming upcoming leg training without requiring a true maximum
-      attempt.
-    </p>
-
-    <p>
-      For broader strength planning, you can compare this estimate with the
-      <a href="/tools/strength/1rm-calculator/">1RM Calculator</a>,
-      compare another major compound lift with the
-      <a href="/tools/strength/bench-press-1rm-calculator/">Bench Press Max Calculator</a>,
-      or use the
-      <a href="/tools/strength/deadlift-1rm-calculator/">Deadlift Max Calculator</a>
-      for another lower-body strength estimate.
-    </p>
-  </article>
-
-  <article class="article-section">
-    <h2>How to Use This Calculator</h2>
-
-    <p>
-      Enter the heaviest weight you squatted for a clean set at consistent
-      depth, along with the number of reps completed. Choose a formula and
-      unit, then calculate. For a more consistent estimate, use a lower-rep
-      set rather than a very high-rep set.
-    </p>
-
-    <p>
-      Keep your technique, depth, equipment, and general lifting conditions
-      reasonably consistent when comparing estimates over time. Fatigue and
-      day-to-day performance can affect the number of reps you complete at
-      a given load, so an estimated 1RM should be treated as a planning
-      reference rather than a guaranteed maximum.
-    </p>
-  </article>
-
-  <article class="article-section">
-    <h2>Squat Percentage Chart &amp; Leg Training Zones</h2>
-
-    <p>
-      Once you have your estimated squat 1RM, applying percentages can help
-      organize training loads around different goals. The relationship
-      between percentage of 1RM and achievable reps varies between lifters,
-      exercises, and training days, so these ranges are useful as planning
-      guides rather than fixed rules.
-    </p>
-
-    <ul>
-      <li>
-        <strong>90%–100% (1–3 reps):</strong>
-        <em>Peaking &amp; power.</em>
-        Often used for heavier strength work or preparation for a strength
-        test. This zone is demanding, so technique, setup, recovery, and
-        appropriate safety measures matter.
-      </li>
-
-      <li>
-        <strong>80%–85% (4–6 reps):</strong>
-        <em>Strength &amp; density.</em>
-        A commonly used heavier loading zone for strength-focused training.
-      </li>
-
-      <li>
-        <strong>70%–75% (8–12 reps):</strong>
-        <em>Hypertrophy.</em>
-        Frequently used for moderate-load resistance training and
-        accumulating training volume.
-      </li>
-
-      <li>
-        <strong>60%–65% (12–20 reps):</strong>
-        <em>Endurance &amp; high-rep work.</em>
-        Can be used for lighter, higher-repetition squat training when
-        appropriate for the program and the lifter's technique and recovery.
-      </li>
-    </ul>
-  </article>
-
-  <article class="article-section">
-    <h2>Squat Math: How the Formulas Differ</h2>
-
-    <p>
-      Lower-body exercises can produce different rep performance from
-      upper-body movements, and individual fatigue resistance also varies.
-      Here is how each formula estimates your squat max:
-    </p>
-
-    <h3>1. Epley Formula</h3>
-
-    <p>
-      <code>1RM = Weight × (1 + Reps / 30)</code><br />
-      A widely used 1RM prediction equation that models the relationship
-      between weight and reps in a simple linear form.
-      <strong>Best for:</strong> squat sets in the lower-rep range.
-    </p>
-
-    <h3>2. Brzycki Formula</h3>
-
-    <p>
-      <code>1RM = Weight × 36 / (37 − Reps)</code><br />
-      A commonly used formula that can produce a somewhat more conservative
-      estimate as reps increase. It is mathematically defined for integer
-      rep counts from 1 through 36.
-      <strong>Best for:</strong> heavy low-rep sets.
-    </p>
-
-    <h3>3. Lander Formula</h3>
-
-    <p>
-      <code>1RM = (100 × Weight) / (101.3 − 2.67123 × Reps)</code><br />
-      Another commonly used 1RM prediction equation. It is mathematically
-      defined for integer rep counts from 1 through 37; prediction
-      reliability can vary as rep count increases.
-      <strong>Best for:</strong> comparing estimates from moderate-rep sets.
-    </p>
-
-    <h3>4. Lombardi Formula</h3>
-
-    <p>
-      <code>1RM = Weight × Reps^0.10</code><br />
-      A non-linear model without the same mathematical denominator limit as
-      Brzycki or Lander. Like other prediction equations, its estimate may
-      become less representative of a true 1RM as rep count increases.
-      <strong>Best for:</strong> comparing estimates from higher-rep sets.
-    </p>
-  </article>
-
-  <article class="article-section">
-    <h2>Frequently Asked Questions</h2>
-
-    <div class="faq-item">
-      <h3>How do I calculate my squat max safely?</h3>
+    <section class="content-section">
+      <h2>Squat Percentage Chart and Reps to Failure</h2>
       <p>
-        Use a manageable submaximal set and enter the weight and completed
-        reps here to estimate your 1RM rather than attempting a true maximum.
-        Appropriate technique and safety equipment are still important when
-        squatting heavy loads.
+        The percentage chart applies percentages to your headline estimate. The approximate reps-to-failure values below follow the NSCA training load chart: 95% for about 2 reps, 90% for 4, 85% for 6, 80% for 8, 75% for 10 and 70% for 12. These are approximate and vary between lifters.
       </p>
-    </div>
+      <ul>
+        <li><strong>90–100%:</strong> heavy, low-rep work (about 1–4 reps).</li>
+        <li><strong>80–89%:</strong> strength-focused work (about 5–8 reps).</li>
+        <li><strong>70–79%:</strong> moderate-load work (about 9–12 reps).</li>
+      </ul>
+    </section>
 
-    <div class="faq-item">
-      <h3>Which formula is best for a squat 1RM?</h3>
+    <section class="content-section" id="depth">
+      <h2>Depth, Equipment and Consistency</h2>
       <p>
-        Epley is commonly used for the squat, though different formulas can
-        produce different estimates. Treat the calculated value as an
-        estimate rather than a guaranteed maximum.
+        A partial squat usually allows more load than a full-depth squat, so mixing depths in your estimate can inflate the result. Use the same depth for every set you enter, and note it in your log. For a valid back squat, many lifters target hip crease at or below parallel.
       </p>
-    </div>
-
-    <div class="faq-item">
-      <h3>Do knee sleeves or a lifting belt affect my estimated max?</h3>
       <p>
-        They can affect performance during the set used for the estimate.
-        For more consistent comparisons, use similar equipment and lifting
-        conditions when repeating your estimate.
+        Equipment changes performance. Machek et al. (2021) studied neoprene knee sleeves and their effect on barbell squat 1RM performance. Track sleeved and unsleeved sets separately, and belted and unbelted sets separately, so that your trend stays comparable.
       </p>
-    </div>
+    </section>
 
-    <div class="faq-item">
-      <h3>Does this formula work the same for men and women?</h3>
+    <section class="content-section" id="variations">
+      <h2>High-Bar, Low-Bar, Front Squat, Safety Bar and Hack Squat</h2>
       <p>
-        These general-population formulas can be used for both men and women,
-        though individual accuracy can vary with rep range, training
-        experience, technique, fatigue, and other factors.
+        Each variation has its own 1RM. Do not use a back squat estimate to plan a front squat, safety squat bar or hack squat working set.
       </p>
-    </div>
-  </article>
+      <ul>
+        <li><strong>High-bar vs. low-bar back squat:</strong> Glassbrook et al. (2019) compared joint angles and trunk lean between the two, and Murawa et al. (2020) reported differences in muscle activation patterns.</li>
+        <li><strong>Front squat:</strong> Gullett et al. (2009) compared back and front squats biomechanically and reported different knee and back-extensor demands.</li>
+        <li><strong>Safety squat bar:</strong> Vantrease et al. (2021) compared the traditional and safety squat bars and recommend adjusting absolute loads when switching bars. Johansson et al. (2024) compared the bars biomechanically.</li>
+        <li><strong>Hack squat:</strong> Clark et al. (2019) compared trunk muscle activation in back and hack squats at the same relative loads.</li>
+      </ul>
+      <p>Run the calculator separately for each variation and keep a separate log for each.</p>
+    </section>
 
-  <RelatedTools currentToolId="squat-1rm-calculator" />
+    <section class="content-section">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-list">
+        {faqs.map((f) => (
+          <details>
+            <summary>{f.question}</summary>
+            <p>{f.answer}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <section class="content-section" id="references">
+      <h2>References</h2>
+      <ol class="refs">
+        <li>Epley B (1985). <em>Poundage Chart</em>. Lincoln, NE: Boyd Epley Workout. Original coaching reference, not PubMed-indexed.</li>
+        <li>Brzycki M (1993). Strength testing: predicting a one-rep max from reps-to-fatigue. <em>Journal of Physical Education, Recreation &amp; Dance</em>, 64(1):88–90. DOI <a href="https://doi.org/10.1080/07303084.1993.10606684" target="_blank" rel="noopener noreferrer">10.1080/07303084.1993.10606684</a>.</li>
+        <li>Lander J (1984). Maximum based on reps. <em>NSCA Journal</em>, 6(6):60–61. Original coaching reference, not PubMed-indexed; the NSCA Training Load Chart credits this 1984 source.</li>
+        <li>Lombardi VP (1989). <em>Beginning Weight Training</em>. Dubuque, IA: Wm. C. Brown. Original textbook, not PubMed-indexed.</li>
+        <li>Reynolds JM, Gordon TJ, Robergs RA (2006). Prediction of one repetition maximum strength from multiple repetition maximum testing and anthropometry. <em>Journal of Strength and Conditioning Research</em>, 20(3):584–592. PMID 16937972. DOI <a href="https://doi.org/10.1519/R-15304.1" target="_blank" rel="noopener noreferrer">10.1519/R-15304.1</a>.</li>
+        <li>Zourdos MC, Klemp A, Dolan C, et al. (2016). Novel resistance training-specific rating of perceived exertion scale measuring repetitions in reserve. <em>Journal of Strength and Conditioning Research</em>, 30(1):267–275. PMID 26049792. DOI <a href="https://doi.org/10.1519/JSC.0000000000001049" target="_blank" rel="noopener noreferrer">10.1519/JSC.0000000000001049</a>.</li>
+        <li>Machek SB, Cardaci TD, Wilburn DT, et al. (2021). Neoprene knee sleeves of varying tightness augment barbell squat one repetition maximum performance. <em>Journal of Strength and Conditioning Research</em>, 35(Suppl 1):S6–S15. PMID 33201154. DOI <a href="https://doi.org/10.1519/JSC.0000000000003869" target="_blank" rel="noopener noreferrer">10.1519/JSC.0000000000003869</a>.</li>
+        <li>Glassbrook DJ, Brown SR, Helms ER, Duncan S, Storey AG (2019). The high-bar and low-bar back-squats: a biomechanical analysis. <em>Journal of Strength and Conditioning Research</em>, 33(Suppl 1):S1–S18. PMID 28195975. DOI <a href="https://doi.org/10.1519/JSC.0000000000001836" target="_blank" rel="noopener noreferrer">10.1519/JSC.0000000000001836</a>.</li>
+        <li>Murawa M, Fryzowicz A, Kabacinski J, et al. (2020). Muscle activation varies between high-bar and low-bar back squat. <em>PeerJ</em>, 8:e9256. PMID 32551198. DOI <a href="https://doi.org/10.7717/peerj.9256" target="_blank" rel="noopener noreferrer">10.7717/peerj.9256</a>.</li>
+        <li>Gullett JC, Tillman MD, Gutierrez GM, Chow JW (2009). A biomechanical comparison of back and front squats in healthy trained individuals. <em>Journal of Strength and Conditioning Research</em>, 23(1):284–292. PMID 19002072. DOI <a href="https://doi.org/10.1519/JSC.0b013e31818546bb" target="_blank" rel="noopener noreferrer">10.1519/JSC.0b013e31818546bb</a>.</li>
+        <li>Vantrease WC, Townsend JR, Sapp PA, Henry RN, Johnson KD (2021). Maximal strength, muscle activation, and bar velocity comparisons between squatting with a traditional or safety squat bar. <em>Journal of Strength and Conditioning Research</em>, 35(Suppl 1):S1–S5. PMID 32032231. DOI <a href="https://doi.org/10.1519/JSC.0000000000003541" target="_blank" rel="noopener noreferrer">10.1519/JSC.0000000000003541</a>.</li>
+        <li>Johansson DG, Marchetti PH, Stecyk SD, Flanagan SP (2024). A biomechanical comparison between the safety-squat bar and traditional barbell back squat. <em>Journal of Strength and Conditioning Research</em>, 38(5):825–834. PMID 38595263. DOI <a href="https://doi.org/10.1519/JSC.0000000000004719" target="_blank" rel="noopener noreferrer">10.1519/JSC.0000000000004719</a>.</li>
+        <li>Clark DR, Lambert MI, Hunter AM (2019). Trunk muscle activation in the back and hack squat at the same relative loads. <em>Journal of Strength and Conditioning Research</em>, 33(Suppl 1):S60–S69. PMID 28704312. DOI <a href="https://doi.org/10.1519/JSC.0000000000002144" target="_blank" rel="noopener noreferrer">10.1519/JSC.0000000000002144</a>.</li>
+        <li>van den Hoek DJ, Beaumont PL, van den Hoek AK, et al. (2024). Normative data for the squat, bench press and deadlift exercises in powerlifting: data from 809,986 competition entries. <em>Journal of Science and Medicine in Sport</em>, 27(10):734–742. PMID 39060209. DOI <a href="https://doi.org/10.1016/j.jsams.2024.07.005" target="_blank" rel="noopener noreferrer">10.1016/j.jsams.2024.07.005</a>.</li>
+        <li>National Strength and Conditioning Association. <a href="https://www.nsca.com/contentassets/61d813865e264c6e852cadfe247eae52/nsca_training_load_chart.pdf" target="_blank" rel="noopener noreferrer">NSCA Training Load Chart</a>.</li>
+      </ol>
+    </section>
+
+    <RelatedTools currentToolId="squat-1rm-calculator" />
+  </div>
 
   <script>
-    let unit = "lb";
-    let formula = "epley";
+    const KG_PER_LB = 0.45359237;
+    const MAX_KG = 600;
+    const MAX_BW_KG = 350;
+    const MIN_BW_KG = 30;
+    const DISPLAY_LIMITS = {
+      lb: { maxW: '1322.7', minBw: '66.2', maxBw: '771.6' },
+      kg: { maxW: '600', minBw: '30', maxBw: '350' },
+    };
+    const FORMULA_ORDER = ['epley', 'brzycki', 'lander', 'lombardi'];
+    const FORMULA_LABEL = { epley: 'Epley', brzycki: 'Brzycki', lander: 'Lander', lombardi: 'Lombardi' };
+    const PERCENTAGES = [100, 95, 90, 85, 80, 75, 70];
 
-    const unitLb = document.getElementById("unit-lb");
-    const unitKg = document.getElementById("unit-kg");
+    const state = {
+      unit: 'lb',
+      formula: 'epley',
+      canonicalWeightKg: null,
+      canonicalBwKg: null,
+      lastWrittenWeight: '',
+      lastWrittenBw: '',
+    };
+    let lastResult = null;
 
-    const formEpley = document.getElementById("formula-epley");
-    const formBrzycki = document.getElementById("formula-brzycki");
-    const formLander = document.getElementById("formula-lander");
-    const formLombardi = document.getElementById("formula-lombardi");
+    const $ = (id) => document.getElementById(id);
+    const form = $('squatForm');
+    const unitBtns = document.querySelectorAll('[data-unit]');
+    const formulaBtns = document.querySelectorAll('[data-formula]');
+    const unitLabels = document.querySelectorAll('.unit-label');
+    const weightEl = $('weight');
+    const repsEl = $('reps');
+    const rirEl = $('rir');
+    const bwEl = $('bodyweight');
+    const errorMsg = $('errorMsg');
+    const repsWarn = $('repsWarn');
+    const resultBox = $('result');
+    const resetBtn = $('resetBtn');
 
-    const weightInput =
-      document.getElementById("weight") as HTMLInputElement | null;
+    const toKg = (v, u) => (u === 'kg' ? v : v * KG_PER_LB);
+    const fromKg = (kg, u) => (u === 'kg' ? kg : kg / KG_PER_LB);
 
-    const repsInput =
-      document.getElementById("reps") as HTMLInputElement | null;
-
-    const calcBtn = document.getElementById("calc-btn");
-    const result1rm = document.getElementById("result-1rm");
-    const resultLabel = document.getElementById("result-label");
-    const resultTableBody = document.getElementById("result-table-body");
-    const resultBox = document.getElementById("result-box");
-
-    if (unitLb) {
-      unitLb.addEventListener("click", () => setUnit("lb"));
+    function parseStrict(str) {
+      const t = String(str).trim();
+      if (!t || !/^-?\d+(\.\d+)?$/.test(t)) return null;
+      const n = Number(t);
+      return Number.isFinite(n) ? n : null;
     }
 
-    if (unitKg) {
-      unitKg.addEventListener("click", () => setUnit("kg"));
+    function parseIntStrict(str) {
+      const t = String(str).trim();
+      if (!t || !/^\d+$/.test(t)) return null;
+      const n = Number(t);
+      return Number.isInteger(n) ? n : null;
     }
 
-    if (formEpley) {
-      formEpley.addEventListener("click", () => setFormula("epley"));
+    function formatVal(v, unit) {
+      const r = Math.round(v * 10) / 10;
+      return `${Number.isInteger(r) ? r : r.toFixed(1)} ${unit}`;
     }
 
-    if (formBrzycki) {
-      formBrzycki.addEventListener("click", () => setFormula("brzycki"));
+    // Loadable weight: rounded down to 5 lb or 2.5 kg with floating-point epsilon.
+    function roundLoad(v, unit) {
+      const step = unit === 'lb' ? 5 : 2.5;
+      return Math.max(0, Math.floor(v / step + 1e-9) * step);
     }
 
-    if (formLander) {
-      formLander.addEventListener("click", () => setFormula("lander"));
+    function estimate(weight, reps, formula) {
+      if (reps <= 1) return weight;
+      if (formula === 'epley') return weight * (1 + reps / 30);
+      if (formula === 'brzycki') return (weight * 36) / (37 - reps);
+      if (formula === 'lander') return (100 * weight) / (101.3 - 2.67123 * reps);
+      return weight * Math.pow(reps, 0.1);
     }
 
-    if (formLombardi) {
-      formLombardi.addEventListener("click", () => setFormula("lombardi"));
+    function fail(msg) {
+      errorMsg.textContent = msg;
+      resultBox.hidden = true;
+      lastResult = null;
     }
 
-    function setUnit(newUnit: string) {
-      if (newUnit !== "lb" && newUnit !== "kg") return;
-      if (newUnit === unit) return;
+    function captureWeight() {
+      state.lastWrittenWeight = weightEl.value;
+      const w = parseStrict(weightEl.value);
+      state.canonicalWeightKg = w !== null ? toKg(w, state.unit) : null;
+    }
 
-      if (weightInput) {
-        const currentVal = Number(weightInput.value);
+    function captureBw() {
+      state.lastWrittenBw = bwEl.value;
+      const b = parseStrict(bwEl.value);
+      state.canonicalBwKg = b !== null ? toKg(b, state.unit) : null;
+    }
 
-        if (Number.isFinite(currentVal) && currentVal > 0) {
-          weightInput.value =
-            newUnit === "kg"
-              ? (currentVal / 2.20462).toFixed(1)
-              : (currentVal * 2.20462).toFixed(1);
+    function renderFormulas(primary, unit, formulaResults) {
+      $('formulaTableBody').innerHTML = FORMULA_ORDER.map((key) => {
+        const v = formulaResults[key];
+        const diff = v - primary;
+        const diffStr = Math.abs(diff) < 0.05 ? '—' : `${diff > 0 ? '+' : ''}${diff.toFixed(1)} ${unit}`;
+        const isPrimary = key === state.formula;
+        return `<tr class="${isPrimary ? 'current' : ''}"><td>${FORMULA_LABEL[key]}${isPrimary ? ' (headline)' : ''}</td><td>${formatVal(v, unit)}</td><td>${diffStr}</td></tr>`;
+      }).join('');
+    }
+
+    function renderPercentages(oneRM, unit) {
+      $('resultTableBody').innerHTML = PERCENTAGES.map((p) => {
+        const exact = oneRM * (p / 100);
+        return `<tr class="${p === 100 ? 'current' : ''}"><td>${p}%</td><td>${formatVal(exact, unit)}</td><td>${roundLoad(exact, unit)} ${unit}</td></tr>`;
+      }).join('');
+    }
+
+    function renderCTAs() {
+      $('dynamicCtas').innerHTML = `
+        <p class="cta-kicker">Next steps</p>
+        <div class="cta-list">
+          <a class="cta" href="/tools/strength/strength-standards-calculator/">Strength Standards Calculator</a>
+          <a class="cta" href="/tools/strength/1rm-percentage-calculator/">1RM Percentage Calculator</a>
+          <a class="cta" href="/tools/equipment/plate-calculator/">Barbell Plate Calculator</a>
+        </div>`;
+    }
+
+    function calculate() {
+      errorMsg.textContent = '';
+      repsWarn.textContent = '';
+
+      if ([weightEl, repsEl, rirEl, bwEl].some((el) => el.validity.badInput)) {
+        return fail('Please enter valid numbers in all fields.');
+      }
+      if ([weightEl, repsEl, rirEl, bwEl].some((el) => el.value.trim().toLowerCase().includes('e'))) {
+        return fail('Please enter numbers without scientific notation (for example, enter 100 instead of 1e2).');
+      }
+
+      if (weightEl.value !== state.lastWrittenWeight) captureWeight();
+      if (bwEl.value !== state.lastWrittenBw) captureBw();
+
+      const limits = DISPLAY_LIMITS[state.unit];
+      const wKg = state.canonicalWeightKg;
+      if (wKg === null) return fail('Enter the weight you lifted.');
+      if (wKg <= 0) return fail('Weight must be greater than 0.');
+      if (wKg > MAX_KG) {
+        return fail(`Weight must be ${limits.maxW} ${state.unit} or less.`);
+      }
+
+      const reps = parseIntStrict(repsEl.value);
+      if (reps === null || reps < 1) return fail('Reps must be a whole number of 1 or more.');
+      if (reps > 20) return fail('Please enter 20 reps or fewer. Higher-rep sets are too unreliable for 1RM estimation.');
+
+      const rirRaw = rirEl.value.trim();
+      const rir = rirRaw === '' ? 0 : parseIntStrict(rirRaw);
+      if (rir === null || rir < 0 || rir > 10) return fail('RIR must be a whole number from 0 to 10, or left blank.');
+
+      const effective = reps + rir;
+      if (effective > 30) return fail('Reps plus RIR is too high for reliable estimation. Use a set of 1–8 reps with RIR 0–2.');
+
+      if (bwEl.value.trim() !== '') {
+        const bw = state.canonicalBwKg;
+        if (bw === null || bw < MIN_BW_KG || bw > MAX_BW_KG) {
+          return fail(`Bodyweight must be between ${limits.minBw} ${state.unit} and ${limits.maxBw} ${state.unit}, or left blank.`);
         }
       }
 
-      unit = newUnit;
-
-      if (unitLb) {
-        unitLb.classList.toggle("active", unit === "lb");
-        unitLb.setAttribute(
-          "aria-pressed",
-          String(unit === "lb")
-        );
+      if (effective > 10) {
+        repsWarn.textContent = `Practical caution: ${effective} effective reps (reps plus RIR) exceeds 10 reps, where linear 1RM estimates carry higher uncertainty (Reynolds et al., 2006, tested on bench press and leg press). A recent 2–5 rep set close to failure is a more practical basis.`;
       }
 
-      if (unitKg) {
-        unitKg.classList.toggle("active", unit === "kg");
-        unitKg.setAttribute(
-          "aria-pressed",
-          String(unit === "kg")
-        );
+      const wDisplay = fromKg(wKg, state.unit);
+      const formulaResults = {};
+      FORMULA_ORDER.forEach((k) => { formulaResults[k] = estimate(wDisplay, effective, k); });
+      const primary = formulaResults[state.formula];
+      if (!Number.isFinite(primary) || primary <= 0) return fail('Unable to calculate a valid estimate from these inputs.');
+
+      const stepLabel = state.unit === 'lb' ? '5 lb' : '2.5 kg';
+      $('result1rm').textContent = formatVal(primary, state.unit);
+      $('resultLabel').textContent = `${FORMULA_LABEL[state.formula]} formula · ${reps} rep${reps === 1 ? '' : 's'}${rir > 0 ? ` + ${rir} RIR` : ''}`;
+      $('resultTM').textContent = `${roundLoad(primary * 0.9, state.unit)} ${state.unit}`;
+      $('resultTMSub').textContent = `90% of ${formatVal(primary, state.unit)}, rounded down to ${stepLabel}`;
+
+      if (state.canonicalBwKg !== null && bwEl.value.trim() !== '') {
+        const bwDisplay = fromKg(state.canonicalBwKg, state.unit);
+        $('ratioText').textContent = `${(primary / bwDisplay).toFixed(2)}× bodyweight (estimate ÷ bodyweight)`;
+        $('bodyweightRatio').hidden = false;
+      } else {
+        $('bodyweightRatio').hidden = true;
       }
+
+      renderFormulas(primary, state.unit, formulaResults);
+      renderPercentages(primary, state.unit);
+      renderCTAs();
+      resultBox.hidden = false;
+      lastResult = true;
     }
 
-    function setFormula(f: string) {
-      const validFormulas = [
-        "epley",
-        "brzycki",
-        "lander",
-        "lombardi"
-      ];
-
-      if (!validFormulas.includes(f)) return;
-
-      formula = f;
-
-      const map: Record<string, HTMLElement | null> = {
-        epley: formEpley,
-        brzycki: formBrzycki,
-        lander: formLander,
-        lombardi: formLombardi
-      };
-
-      for (const key in map) {
-        const el = map[key];
-
-        if (el) {
-          el.classList.toggle("active", f === key);
-          el.setAttribute(
-            "aria-pressed",
-            String(f === key)
-          );
-        }
-      }
+    function syncAttributes() {
+      const limits = DISPLAY_LIMITS[state.unit];
+      weightEl.placeholder = state.unit === 'lb' ? '315' : '140';
+      weightEl.max = limits.maxW;
+      bwEl.max = limits.maxBw;
+      bwEl.min = limits.minBw;
+      unitLabels.forEach((l) => (l.textContent = state.unit));
     }
 
-    function formulaSupportsReps(reps: number): boolean {
-      if (!Number.isInteger(reps) || reps < 1) return false;
-
-      if (formula === "brzycki") {
-        return 37 - reps > 0;
-      }
-
-      if (formula === "lander") {
-        return 101.3 - 2.67123 * reps > 0;
-      }
-
-      return true;
-    }
-
-    function formulaLabel(f: string) {
-      if (f === "epley") return "Epley";
-      if (f === "brzycki") return "Brzycki";
-      if (f === "lander") return "Lander";
-      return "Lombardi";
-    }
-
-    function showError(message: string) {
-      if (resultBox) {
-        resultBox.classList.add("show");
-      }
-
-      if (result1rm) {
-        result1rm.textContent = "—";
-      }
-
-      if (resultLabel) {
-        resultLabel.textContent = message;
-      }
-
-      if (resultTableBody) {
-        resultTableBody.innerHTML = "";
-      }
-    }
-
-    if (calcBtn) {
-      calcBtn.addEventListener("click", () => {
-        if (!weightInput || !repsInput) return;
-
-        const weight = Number(weightInput.value);
-        const reps = Number(repsInput.value);
-
-        if (
-          !Number.isFinite(weight) ||
-          weight <= 0 ||
-          !Number.isInteger(reps) ||
-          reps < 1
-        ) {
-          showError(
-            "Please enter a valid weight and whole-number rep count."
-          );
-          return;
-        }
-
-        if (!formulaSupportsReps(reps)) {
-          if (formula === "brzycki") {
-            showError(
-              "The Brzycki formula is only defined for 1–36 reps. Try Epley or Lombardi for this rep count."
-            );
-          } else if (formula === "lander") {
-            showError(
-              "The Lander formula is only defined for 1–37 reps. Try Epley or Lombardi for this rep count."
-            );
-          } else {
-            showError(
-              "Please enter a valid rep count for the selected formula."
-            );
-          }
-
-          return;
-        }
-
-        let oneRM = 0;
-
-        if (reps === 1) {
-          oneRM = weight;
-        } else if (formula === "epley") {
-          oneRM = weight * (1 + reps / 30);
-        } else if (formula === "brzycki") {
-          oneRM = weight * 36 / (37 - reps);
-        } else if (formula === "lander") {
-          oneRM =
-            (100 * weight) /
-            (101.3 - 2.67123 * reps);
-        } else if (formula === "lombardi") {
-          oneRM =
-            weight * Math.pow(reps, 0.10);
-        }
-
-        if (!Number.isFinite(oneRM) || oneRM <= 0) {
-          showError(
-            "Unable to calculate a valid estimate from these inputs."
-          );
-          return;
-        }
-
-        const rounded =
-          Math.round(oneRM * 10) / 10;
-
-        if (
-          !Number.isFinite(rounded) ||
-          rounded <= 0
-        ) {
-          showError(
-            "Unable to calculate a valid estimate from these inputs."
-          );
-          return;
-        }
-
-        if (result1rm) {
-          result1rm.textContent =
-            `${rounded} ${unit}`;
-        }
-
-        if (resultLabel) {
-          resultLabel.textContent =
-            `Estimated Squat Max (${formulaLabel(formula)} formula)`;
-        }
-
-        const percentages = [
-          95,
-          90,
-          85,
-          80,
-          75,
-          70,
-          65,
-          60
-        ];
-
-        const rows = percentages
-          .map((p) => {
-            const val =
-              Math.round(
-                rounded * (p / 100) * 10
-              ) / 10;
-
-            return `
-              <tr>
-                <td>${p}%</td>
-                <td>${val} ${unit}</td>
-              </tr>
-            `;
-          })
-          .join("");
-
-        if (resultTableBody) {
-          resultTableBody.innerHTML = rows;
-        }
-
-        if (resultBox) {
-          resultBox.classList.add("show");
-        }
+    function reflectButtons() {
+      unitBtns.forEach((b) => {
+        const on = b.dataset.unit === state.unit;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      formulaBtns.forEach((b) => {
+        const on = b.dataset.formula === state.formula;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
     }
+
+    function setUnit(unit) {
+      if (unit === state.unit) return;
+      state.unit = unit;
+      // Redisplay from canonical kg so precision is kept across toggles.
+      if (state.canonicalWeightKg !== null) {
+        weightEl.value = String(Number(fromKg(state.canonicalWeightKg, unit).toFixed(1)));
+        state.lastWrittenWeight = weightEl.value;
+      }
+      if (state.canonicalBwKg !== null) {
+        bwEl.value = String(Number(fromKg(state.canonicalBwKg, unit).toFixed(1)));
+        state.lastWrittenBw = bwEl.value;
+      }
+      syncAttributes();
+      reflectButtons();
+      if (lastResult) calculate();
+    }
+
+    function setFormula(f) {
+      if (!(f in FORMULA_LABEL) || f === state.formula) return;
+      state.formula = f;
+      reflectButtons();
+      if (lastResult) calculate();
+    }
+
+    unitBtns.forEach((b) => b.addEventListener('click', () => setUnit(b.dataset.unit)));
+    formulaBtns.forEach((b) => b.addEventListener('click', () => setFormula(b.dataset.formula)));
+    weightEl.addEventListener('input', captureWeight);
+    bwEl.addEventListener('input', captureBw);
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      calculate();
+    });
+
+    [weightEl, repsEl, rirEl, bwEl].forEach((el) => {
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          calculate();
+        }
+      });
+    });
+
+    resetBtn.addEventListener('click', () => {
+      form.reset();
+      errorMsg.textContent = '';
+      repsWarn.textContent = '';
+      state.unit = 'lb';
+      state.formula = 'epley';
+      state.canonicalWeightKg = null;
+      state.canonicalBwKg = null;
+      state.lastWrittenWeight = '';
+      state.lastWrittenBw = '';
+      lastResult = null;
+      resultBox.hidden = true;
+      syncAttributes();
+      reflectButtons();
+    });
+
+    syncAttributes();
   </script>
+
+  <style>
+    .tool-page { max-width: 900px; margin: 0 auto; padding: 0 0 1rem; color: var(--text, #e8e8e8); }
+    .page-header { margin-bottom: 24px; }
+    .eyebrow { margin: 0 0 8px; color: var(--accent, #ff5b2e); font-size: 0.78rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+    .page-header h1 { margin: 0 0 12px; font-size: clamp(1.7rem, 4vw, 2.4rem); line-height: 1.14; color: var(--text, #e8e8e8); }
+    .page-header .lead { max-width: 760px; margin: 0; color: var(--text-muted, #9ca3af); font-size: 1rem; line-height: 1.65; }
+    .quick-answer { background: var(--surface, #171a1f); border-left: 4px solid var(--accent, #ff5b2e); padding: 16px 18px; border-radius: 6px; margin: 0 0 24px; }
+    .quick-answer p { margin: 0; color: #c7cbd2; font-size: 0.92rem; line-height: 1.6; }
+    .quick-answer strong { color: var(--accent, #ff5b2e); }
+    .calculator-card { background: var(--surface, #171a1f); border: 1px solid var(--border, #2a2f38); border-radius: var(--radius, 12px); padding: 22px; margin-bottom: 2rem; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.14); }
+    .calculator-card h2 { margin: 0 0 18px; font-size: 1.3rem; color: var(--text, #e8e8e8); }
+    .field-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+    .field { min-width: 0; }
+    .field label, .field .field-label { display: block; font-weight: 700; font-size: 0.9rem; margin-bottom: 8px; color: var(--text, #e8e8e8); }
+    .field input { width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid var(--border, #2a2f38); border-radius: 10px; font: inherit; font-size: 16px; background: var(--surface-2, #1f242c); color: var(--text, #e8e8e8); box-sizing: border-box; }
+    .field input::placeholder { color: var(--text-muted, #6b7280); }
+    .field input:focus, .calculator-card button:focus-visible, .calculator-card a:focus-visible, .content-section a:focus-visible { outline: 2px solid var(--accent, #ff5b2e); outline-offset: 2px; }
+    .hint { font-weight: 400; color: var(--text-muted, #9ca3af); font-size: 0.8rem; }
+    .unit-toggle { display: flex; width: 100%; gap: 4px; padding: 3px; border: 1px solid var(--border, #2a2f38); border-radius: 9px; background: var(--surface-2, #1f242c); }
+    .formula-toggle { flex-wrap: wrap; }
+    .unit-btn { flex: 1 1 0; min-height: 44px; padding: 8px 10px; border: 0; border-radius: 7px; background: transparent; cursor: pointer; font: inherit; font-size: 0.84rem; font-weight: 800; color: var(--text-muted, #9ca3af); }
+    .unit-btn.is-active { background: var(--accent, #ff5b2e); color: #0f1115; }
+    .actions { display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+    .btn-primary { flex: 1 1 200px; min-height: 48px; background: var(--accent, #ff5b2e); color: #0f1115; border: 0; padding: 12px 16px; border-radius: 10px; font: inherit; font-size: 1rem; font-weight: 800; cursor: pointer; }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-ghost { min-height: 48px; background: transparent; color: var(--text, #e8e8e8); border: 1px solid var(--border, #2a2f38); padding: 12px 18px; border-radius: 10px; font: inherit; font-size: 0.95rem; font-weight: 700; cursor: pointer; }
+    .btn-ghost:hover { background: var(--surface-2, #1f242c); }
+    .error { color: #ffd2c7; background: rgba(185, 74, 72, 0.12); border: 1px solid #b94a48; padding: 12px 14px; border-radius: 10px; font-size: 0.88rem; line-height: 1.5; margin: 14px 0 0; }
+    .error:empty { display: none; }
+    .warn { color: #ffe9b8; background: rgba(184, 134, 11, 0.12); border: 1px solid #b8860b; padding: 12px 14px; border-radius: 10px; font-size: 0.88rem; line-height: 1.5; margin: 12px 0 0; }
+    .warn:empty { display: none; }
+    .result { margin-top: 22px; padding: 18px; background: var(--surface-2, #1f242c); border: 1px solid var(--accent, #ff5b2e); border-radius: 14px; }
+    .result[hidden] { display: none !important; }
+    .result-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; }
+    .result-kicker { margin: 0; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted, #9ca3af); font-weight: 700; }
+    .result-value { margin: 4px 0 0; font-size: clamp(1.8rem, 6vw, 2.4rem); font-weight: 800; color: var(--text, #e8e8e8); font-variant-numeric: tabular-nums; line-height: 1.15; }
+    .result-sub { margin: 4px 0 0; color: var(--text-muted, #9ca3af); font-size: 0.88rem; }
+    .result-1rm { text-align: right; }
+    .result-1rm .result-value { font-size: clamp(1.4rem, 4.5vw, 1.8rem); }
+    .bodyweight-ratio { margin-top: 16px; padding: 14px; background: var(--surface, #171a1f); border-left: 3px solid var(--accent, #ff5b2e); border-radius: 8px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .bodyweight-ratio[hidden] { display: none !important; }
+    .ratio-text { margin: 0; font-size: 1.05rem; font-weight: 700; color: var(--text, #e8e8e8); font-variant-numeric: tabular-nums; }
+    .ratio-cta { color: var(--accent, #ff5b2e); font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; font-size: 0.9rem; }
+    .ratio-cta:hover { text-decoration-thickness: 2px; }
+    .targets-section { margin-top: 20px; }
+    .targets-title { margin: 0 0 8px; font-size: 0.98rem; font-weight: 700; color: var(--text, #e8e8e8); }
+    .targets-table :global(td) { padding: 10px 12px; border-bottom: 1px solid var(--border, #2a2f38); text-align: left; font-variant-numeric: tabular-nums; }
+    .targets-table :global(tbody tr.current) { background: rgba(255, 91, 46, 0.14); color: var(--text, #e8e8e8); font-weight: 700; }
+    .table-note { margin: 6px 0 0; font-size: 0.82rem; }
+    .dynamic-ctas { margin-top: 18px; }
+    .dynamic-ctas :global(.cta-kicker) { margin: 0 0 8px; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted, #9ca3af); font-weight: 700; }
+    .dynamic-ctas :global(.cta-list) { display: flex; gap: 8px; flex-wrap: wrap; }
+    .dynamic-ctas :global(.cta) { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; background: var(--surface, #171a1f); border: 1px solid var(--border, #2a2f38); border-radius: 10px; color: var(--accent, #ff5b2e); font-weight: 700; text-decoration: none; font-size: 0.88rem; }
+    .dynamic-ctas :global(.cta:hover) { background: var(--surface-2, #1f242c); border-color: var(--accent, #ff5b2e); }
+    .dynamic-ctas :global(.cta:focus-visible) { outline: 2px solid var(--accent, #ff5b2e); outline-offset: 2px; }
+    .calculator-note { margin: 16px 0 0; color: var(--text-muted, #9ca3af); font-size: 0.78rem; line-height: 1.6; }
+    .content-section { margin-top: 40px; }
+    .content-section h2 { margin: 0 0 14px; font-size: 1.4rem; line-height: 1.25; color: var(--text, #e8e8e8); }
+    .content-section h3 { margin: 22px 0 8px; font-size: 1.05rem; color: var(--text, #e8e8e8); }
+    .content-section p, .content-section li { color: var(--text, #e8e8e8); line-height: 1.7; overflow-wrap: anywhere; }
+    .content-section p { margin: 0 0 14px; }
+    .content-section ul, .content-section ol { padding-left: 22px; }
+    .content-section a { color: var(--accent, #ff5b2e); font-weight: 650; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    .content-section code { display: inline-block; background: var(--surface-2, #1f242c); border: 1px solid var(--border, #2a2f38); border-radius: 6px; padding: 2px 8px; font-size: 0.88em; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 14px 0 18px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; color: var(--text, #e8e8e8); }
+    caption { margin-bottom: 8px; color: var(--text-muted, #9ca3af); font-size: 0.8rem; text-align: left; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border, #2a2f38); text-align: left; font-variant-numeric: tabular-nums; }
+    th { background: var(--surface-2, #1f242c); font-weight: 700; }
+    .muted { color: var(--text-muted, #9ca3af); font-size: 0.9rem; }
+    .faq-list { display: grid; gap: 10px; }
+    .faq-list details { padding: 14px 16px; background: var(--surface, #171a1f); border: 1px solid var(--border, #2a2f38); border-radius: 10px; }
+    .faq-list summary { font-weight: 700; cursor: pointer; color: var(--text, #e8e8e8); line-height: 1.5; }
+    .faq-list p { margin: 10px 0 0; color: var(--text-muted, #9ca3af); }
+    .refs li { margin-bottom: 10px; font-size: 0.9rem; }
+    @media (max-width: 600px) { .calculator-card { padding: 16px; } .field-row { grid-template-columns: 1fr; } .result-head { flex-direction: column; align-items: stretch; } .result-1rm { text-align: left; } }
+    @media (max-width: 460px) { .result { padding: 14px; } .actions button { flex: 1 1 100%; } .formula-toggle .unit-btn { flex: 1 1 calc(50% - 2px); } .dynamic-ctas :global(.cta) { flex: 1 1 100%; } .bodyweight-ratio { flex-direction: column; align-items: flex-start; } }
+  </style>
 </Base>
